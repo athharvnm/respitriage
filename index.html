@@ -3024,20 +3024,42 @@ function trkAt(arr, f){                                        /* interpolate, b
 }
 function buildCollar(){
   [...clipGroup.children].forEach(o => o.visible = false);
-  const blk = new THREE.MeshStandardMaterial({color:0x0b0b0c, roughness:.58, metalness:.08, side:THREE.DoubleSide});
-  const r0 = .30, t = .045, hh = .15, cr = .035, N = 8, pts = [];
-  const corner = (cx, cy, a0) => { for(let n = 0; n <= N; n++){ const a = a0 + n * (Math.PI / 2) / N; pts.push(new THREE.Vector2(cx + Math.cos(a) * cr, cy + Math.sin(a) * cr)); } };
-  corner(r0 + t - cr,  hh - cr, 0); corner(r0 - t + cr,  hh - cr, Math.PI / 2);
-  corner(r0 - t + cr, -hh + cr, Math.PI); corner(r0 + t - cr, -hh + cr, 1.5 * Math.PI); pts.push(pts[0].clone());
-  const ph = Math.PI / 2 + .45;                                   /* front arc only: the back half is "behind the neck" */
-  const grp = new THREE.Group(); grp.scale.set(1, 1, .5);        /* flattened to an elliptical neck section */
-  grp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 48, -ph, 2 * ph), blk));
-  [-1, 1].forEach(sg => { const e = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), blk);
-    e.scale.set(t, hh, t); e.position.set(r0 * Math.sin(sg * ph), 0, r0 * Math.cos(ph)); grp.add(e); });
-  clipGroup.add(grp);
-  /* steel contact face and short sleeve where the cable leaves the right end */
-  const cab = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .16, 12), blk);
-  cab.position.set(r0 * Math.sin(ph) * 1.0, -.1, r0 * Math.cos(ph) * .5); cab.rotation.z = .5; clipGroup.add(cab);
+  const blk = new THREE.MeshStandardMaterial({color:0x111112, roughness:.52, metalness:.06, side:THREE.DoubleSide});
+  /* swept, tapered C-band (units: 1 = turban width): tall + thick at the throat, thinning to rounded tips that wrap round the sides */
+  const rx = .27, rz = .19, phm = Math.PI / 2 + .22, N = 72, M = 28, hc = .32, tc = .085;
+  const prof = (hh, tt) => {                                      /* rounded-rectangle section (radial offset, height) */
+    const r = Math.min(tt, hh) * .62, out = [];
+    const cs = [[tt - r, hh - r, 0], [-tt + r, hh - r, Math.PI / 2], [-tt + r, -hh + r, Math.PI], [tt - r, -hh + r, 1.5 * Math.PI]];
+    cs.forEach(([cx, cy, a0]) => { for(let n = 0; n < M / 4; n++){ const a = a0 + n * (Math.PI / 2) / (M / 4 - 1); out.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } });
+    return out;
+  };
+  const pos = [], idx = [];
+  for(let i = 0; i <= N; i++){
+    const ph = -phm + 2 * phm * i / N, q = Math.abs(ph) / phm;
+    const tip = Math.max(0, (Math.abs(ph) - (phm - .26)) / .26);   /* rounding of the free ends */
+    const e = Math.sqrt(Math.max(.0004, 1 - tip * tip));
+    const hh = hc / 2 * (1 - .62 * Math.pow(q, 1.8)) * e, tt = tc / 2 * (1 - .32 * q * q) * e;
+    const bx = rx * Math.sin(ph), bz = rz * Math.cos(ph);
+    let nx = Math.sin(ph), nz = Math.cos(ph) * (rz / rx); const nl = Math.hypot(nx, nz); nx /= nl; nz /= nl;
+    prof(hh, tt).forEach(([rho, y]) => pos.push(bx + nx * rho, y, bz + nz * rho));
+  }
+  for(let i = 0; i < N; i++) for(let j = 0; j < M; j++){
+    const a = i * M + j, b = i * M + (j + 1) % M, c = (i + 1) * M + j, d = (i + 1) * M + (j + 1) % M;
+    idx.push(a, b, c, b, d, c);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  clipGroup.add(new THREE.Mesh(geo, blk));
+  /* soft black cable leaving the right end and curving down */
+  const ex = rx * Math.sin(phm - .12), ez = rz * Math.cos(phm - .12);
+  const cabC = new THREE.CatmullRomCurve3([new THREE.Vector3(ex, -.02, ez), new THREE.Vector3(ex + .06, -.12, ez + .06), new THREE.Vector3(ex + .1, -.27, ez + .07), new THREE.Vector3(ex + .1, -.45, ez + .07)]);
+  clipGroup.add(new THREE.Mesh(new THREE.TubeGeometry(cabC, 24, .026, 10, false), blk));
+  /* contact shadow on the skin / shirt beneath the band so it sits ON him, not on the video */
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const g2 = cv.getContext('2d');
+  const gr = g2.createRadialGradient(64, 32, 4, 64, 32, 62); gr.addColorStop(0, 'rgba(0,0,0,.75)'); gr.addColorStop(.55, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g2.fillStyle = gr; g2.fillRect(0, 0, 128, 64);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(.95, .5), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv), transparent:true, depthWrite:false}));
+  sh.position.set(0, -.06, -.12); sh.renderOrder = 6; clipGroup.add(sh);
 }
 let __trkInit = false;
 function placeGadgets(){
@@ -3048,9 +3070,9 @@ function placeGadgets(){
   const h = trkAt(TRK.head, f);
   if(h){
     const wP = h[2] * Wp;                                         /* turban width in scene units */
-    const x = px0 + (h[0] - .5) * Wp, y = g.cy + (.5 - h[3]) * Hp - .70 * wP;   /* neck sits ~0.7 turban-widths below the turban */
-    clipGroup.position.set(x, y, .14); clipGroup.scale.setScalar(wP * 1.05); clipGroup.rotation.set(0, 0, 0);
-    window.__clipExit = man.localToWorld(new THREE.Vector3(x + .27 * wP, y - .22 * wP, .14));
+    const x = px0 + (h[0] - .5) * Wp, y = g.cy + (.5 - h[3]) * Hp - .88 * wP;   /* neck sits ~0.9 turban-widths below the turban bottom (between chin and shirt collar) */
+    clipGroup.position.set(x, y, .14); clipGroup.scale.setScalar(wP); clipGroup.rotation.set(0, 0, 0);
+    window.__clipExit = man.localToWorld(new THREE.Vector3(x + .37 * wP, y - .45 * wP, .2));
   }
   const hd = trkAt(TRK.hand, f);
   const on = !!hd;
