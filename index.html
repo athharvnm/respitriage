@@ -645,16 +645,61 @@
       const fabricBumpTex = makeNoiseCanvas(256, (ctx, s) => {
         ctx.fillStyle = '#808080';
         ctx.fillRect(0, 0, s, s);
-        for (let y = 0; y < s; y += 4) {
-          ctx.fillStyle = y % 8 === 0 ? '#949494' : '#6c6c6c';
-          ctx.fillRect(0, y, s, 2);
+        // Fine cotton/linen cross-weave threads
+        for (let y = 0; y < s; y += 3) {
+          ctx.fillStyle = y % 6 === 0 ? '#969696' : '#686868';
+          ctx.fillRect(0, y, s, 1.5);
         }
-        for (let x = 0; x < s; x += 4) {
-          ctx.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.16)';
-          ctx.fillRect(x, 0, 2, s);
+        for (let x = 0; x < s; x += 3) {
+          ctx.fillStyle = x % 6 === 0 ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)';
+          ctx.fillRect(x, 0, 1.5, s);
+        }
+        // Subtle organic fabric crease & slub variations
+        for (let i = 0; i < 140; i++) {
+          const rx = Math.random() * s;
+          const ry = Math.random() * s;
+          ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.11)';
+          ctx.lineWidth = 1 + Math.random() * 1.5;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.quadraticCurveTo(rx + 18, ry + (Math.random() - 0.5) * 14, rx + 36, ry + (Math.random() - 0.5) * 18);
+          ctx.stroke();
         }
       });
-      fabricBumpTex.repeat.set(10, 10);
+      fabricBumpTex.repeat.set(12, 12);
+
+      const kurtaColorTex = makeNoiseCanvas(512, (ctx, s) => {
+        ctx.fillStyle = '#EDE7DC';
+        ctx.fillRect(0, 0, s, s);
+        // Woven khadi cotton grain and warm natural thread flecks
+        for (let y = 0; y < s; y += 2) {
+          ctx.fillStyle = y % 4 === 0 ? 'rgba(255,252,245,0.28)' : 'rgba(186,172,150,0.16)';
+          ctx.fillRect(0, y, s, 1);
+        }
+        for (let x = 0; x < s; x += 2) {
+          ctx.fillStyle = x % 4 === 0 ? 'rgba(255,250,240,0.22)' : 'rgba(176,162,140,0.14)';
+          ctx.fillRect(x, 0, 1, s);
+        }
+        for (let i = 0; i < 900; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(155,136,110,0.16)' : 'rgba(255,255,255,0.24)';
+          ctx.fillRect(Math.random() * s, Math.random() * s, 2 + Math.random() * 5, 1.2);
+        }
+      });
+      kurtaColorTex.repeat.set(6, 6);
+
+      const dhotiColorTex = makeNoiseCanvas(512, (ctx, s) => {
+        ctx.fillStyle = '#F7F3EA';
+        ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 2) {
+          ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.34)' : 'rgba(195,184,166,0.14)';
+          ctx.fillRect(0, y, s, 1);
+        }
+        for (let x = 0; x < s; x += 2) {
+          ctx.fillStyle = x % 4 === 0 ? 'rgba(255,255,255,0.25)' : 'rgba(185,174,156,0.12)';
+          ctx.fillRect(x, 0, 1, s);
+        }
+      });
+      dhotiColorTex.repeat.set(7, 7);
 
       const skinBumpTex = makeNoiseCanvas(256, (ctx, s) => {
         ctx.fillStyle = '#808080';
@@ -839,19 +884,41 @@
         metalness: 0.02,
       });
       const matKurta = new THREE.MeshStandardMaterial({
-        color: '#F2EFE9',
+        map: kurtaColorTex,
         bumpMap: fabricBumpTex,
-        bumpScale: 0.005,
-        roughness: 0.82,
+        bumpScale: 0.0085,
+        roughness: 0.86,
+        sheen: 0.25,
       });
       const matDhoti = new THREE.MeshStandardMaterial({
-        color: '#FAF8F3',
+        map: dhotiColorTex,
         bumpMap: fabricBumpTex,
-        bumpScale: 0.005,
+        bumpScale: 0.0075,
+        roughness: 0.88,
+      });
+      const matGoldTrim = new THREE.MeshStandardMaterial({ color: '#B87924', roughness: 0.48, metalness: 0.15 });
+      const hairTex = makeNoiseCanvas(256, (ctx, s) => {
+        ctx.fillStyle = '#9CA3AF';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 2400; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const len = 8 + Math.random() * 18;
+          ctx.strokeStyle = Math.random() > 0.42 ? 'rgba(241, 245, 249, 0.55)' : 'rgba(30, 41, 59, 0.52)';
+          ctx.lineWidth = 0.8 + Math.random() * 1.1;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(x + 2, y + len * 0.5, x + (Math.random() - 0.5) * 4, y + len);
+          ctx.stroke();
+        }
+      });
+      hairTex.repeat.set(4, 4);
+      const matHair = new THREE.MeshStandardMaterial({
+        map: hairTex,
+        bumpMap: hairTex,
+        bumpScale: 0.006,
         roughness: 0.84,
       });
-      const matGoldTrim = new THREE.MeshStandardMaterial({ color: '#C6882C', roughness: 0.52 });
-      const matHair = new THREE.MeshStandardMaterial({ color: '#CFD4DA', roughness: 0.88 });
       const matTerracotta = new THREE.MeshStandardMaterial({ color: '#B4532A', roughness: 0.78 });
       const matDarkMetal = new THREE.MeshStandardMaterial({
         color: '#162223',
@@ -1603,34 +1670,90 @@
       centerPleat.castShadow = true;
       torsoGroup.add(centerPleat);
 
+      // Layered front dhoti cascade pleats & traditional waist sash
+      for (let p = -2; p <= 2; p++) {
+        const pleatFold = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.009, 0.015, 0.33, 10),
+          matDhoti
+        );
+        pleatFold.position.set(p * 0.014, -0.098, 0.165 - Math.abs(p) * 0.006);
+        pleatFold.rotation.x = -0.17;
+        pleatFold.rotation.z = p * 0.03;
+        pleatFold.castShadow = true;
+        torsoGroup.add(pleatFold);
+      }
+
+      const dhotiWaistBand = new THREE.Mesh(
+        new THREE.TorusGeometry(0.166, 0.018, 12, 28),
+        matDhoti
+      );
+      dhotiWaistBand.scale.set(1.08, 0.86, 1.0);
+      dhotiWaistBand.rotation.x = Math.PI / 2 + 0.06;
+      dhotiWaistBand.position.set(0, 0.088, 0.008);
+      dhotiWaistBand.castShadow = true;
+      torsoGroup.add(dhotiWaistBand);
+
       const kurtaProfile = [
         new THREE.Vector2(0.0, 0.02),
-        new THREE.Vector2(0.178, 0.04),
-        new THREE.Vector2(0.164, 0.16),
-        new THREE.Vector2(0.156, 0.28),
-        new THREE.Vector2(0.172, 0.41),
-        new THREE.Vector2(0.155, 0.48),
+        new THREE.Vector2(0.182, 0.04),
+        new THREE.Vector2(0.166, 0.15),
+        new THREE.Vector2(0.158, 0.27),
+        new THREE.Vector2(0.174, 0.40),
+        new THREE.Vector2(0.156, 0.48),
         new THREE.Vector2(0.068, 0.51),
         new THREE.Vector2(0.0, 0.51),
       ];
-      const kurtaGeo = new THREE.LatheGeometry(kurtaProfile, 28);
+      const kurtaGeo = new THREE.LatheGeometry(kurtaProfile, 36);
       kurtaGeo.scale(1.12, 1.0, 0.84);
+      // Displace kurta vertices subtly for natural cotton drape folds
+      const kPos = kurtaGeo.attributes.position;
+      for (let i = 0; i < kPos.count; i++) {
+        const kx = kPos.getX(i);
+        const ky = kPos.getY(i);
+        const kz = kPos.getZ(i);
+        const ang = Math.atan2(kz, kx);
+        const hFactor = Math.sin(THREE.MathUtils.clamp((ky - 0.03) / 0.46, 0, 1) * Math.PI);
+        const foldWave = (Math.sin(ang * 7.0 + ky * 18.0) * 0.0032 + Math.cos(ang * 4.0 - ky * 12.0) * 0.0024) * hFactor;
+        kPos.setX(i, kx + Math.cos(ang) * foldWave);
+        kPos.setZ(i, kz + Math.sin(ang) * foldWave);
+      }
+      kurtaGeo.computeVertexNormals();
       const kurtaBody = new THREE.Mesh(kurtaGeo, matKurta);
       kurtaBody.castShadow = true;
       kurtaBody.receiveShadow = true;
       torsoGroup.add(kurtaBody);
 
+      // Kurta lower hem trim & side slits
+      const kurtaHem = new THREE.Mesh(
+        new THREE.TorusGeometry(0.178, 0.0055, 10, 32),
+        matKurta
+      );
+      kurtaHem.scale.set(1.12, 0.84, 1.0);
+      kurtaHem.rotation.x = Math.PI / 2;
+      kurtaHem.position.set(0, 0.042, 0);
+      torsoGroup.add(kurtaHem);
+
+      // Mandarian/Bandhgala collar with woven edge piping
       const collarRing = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.068, 0.074, 0.032, 20, 1, true),
+        new THREE.CylinderGeometry(0.068, 0.074, 0.034, 24, 1, true),
         matKurta
       );
       collarRing.position.set(0, 0.515, 0.008);
       torsoGroup.add(collarRing);
 
-      const placket = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.21, 0.014), matGoldTrim);
-      placket.position.set(0, 0.39, 0.138);
-      placket.rotation.x = -0.05;
-      torsoGroup.add(placket);
+      // Subtle cotton front placket & small mother-of-pearl buttons
+      const innerPlacket = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.20, 0.015), matKurta);
+      innerPlacket.position.set(0, 0.39, 0.139);
+      innerPlacket.rotation.x = -0.05;
+      torsoGroup.add(innerPlacket);
+
+      const matButton = new THREE.MeshStandardMaterial({ color: '#FFFDF9', roughness: 0.28, metalness: 0.1 });
+      for (let b = 0; b < 3; b++) {
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.004, 12), matButton);
+        btn.rotation.x = Math.PI / 2 - 0.05;
+        btn.position.set(0, 0.455 - b * 0.055, 0.145 + b * 0.0026);
+        torsoGroup.add(btn);
+      }
 
       for (const side of [-1, 1]) {
         const hipGroup = new THREE.Group();
@@ -1672,12 +1795,24 @@
         kneeGroup.add(patellaCap);
 
         const dhotiCalf = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.058, 0.052, 0.27, 18),
+          new THREE.CylinderGeometry(0.058, 0.052, 0.27, 22),
           matDhoti
         );
         dhotiCalf.position.set(0, -0.138, 0.004);
         dhotiCalf.castShadow = true;
         kneeGroup.add(dhotiCalf);
+
+        // Diagonal dhoti wrap ridges around upper thigh & shin
+        for (let f = 0; f < 3; f++) {
+          const legFold = new THREE.Mesh(
+            new THREE.TorusGeometry(0.056 - f * 0.002, 0.0038, 8, 20),
+            matDhoti
+          );
+          legFold.rotation.x = Math.PI / 2 + 0.18;
+          legFold.rotation.y = side * 0.14;
+          legFold.position.set(0, -0.065 - f * 0.068, 0.004);
+          kneeGroup.add(legFold);
+        }
 
         const hemTrim = new THREE.Mesh(
           new THREE.CylinderGeometry(0.053, 0.053, 0.018, 18),
@@ -1773,9 +1908,12 @@
       jaw.position.set(0, -0.048, 0.022);
       headGroup.add(jaw);
 
+      // Subtle, softly blended malar (cheekbone) contour integrated into the cranial contour
       for (const cs of [-1, 1]) {
-        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 14), matSkin);
-        cheek.position.set(cs * 0.048, -0.014, 0.068);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 16), matSkin);
+        cheek.scale.set(0.95, 1.15, 0.55);
+        cheek.position.set(cs * 0.046, -0.008, 0.068);
+        cheek.rotation.y = cs * 0.35;
         headGroup.add(cheek);
       }
 
@@ -1788,21 +1926,12 @@
       noseTip.position.set(0, -0.012, 0.105);
       headGroup.add(noseTip);
 
-      // Subtle nostrils & nasolabial smile/age lines for natural facial definition
+      // Subtle nostril wings without protruding cheek rods
       for (const ns of [-1, 1]) {
         const nostrilWing = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 12, 12), matSkin);
         nostrilWing.scale.set(0.95, 0.78, 1.05);
         nostrilWing.position.set(ns * 0.013, -0.016, 0.100);
         headGroup.add(nostrilWing);
-
-        const nasolabialFold = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.0028, 0.0036, 0.034, 8),
-          matSkin
-        );
-        nasolabialFold.position.set(ns * 0.028, -0.028, 0.090);
-        nasolabialFold.rotation.z = ns * 0.34;
-        nasolabialFold.rotation.x = -0.22;
-        headGroup.add(nasolabialFold);
       }
 
       const eyelids = [];
@@ -1829,9 +1958,38 @@
         headGroup.add(lid);
         eyelids.push(lid);
 
-        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.0065, 0.009), matSilverBrow);
-        brow.position.set(es * 0.034, 0.032, 0.093);
-        brow.rotation.z = -es * 0.06;
+        // Organic curved & tapered salt-and-pepper eyebrow following the brow ridge
+        const browCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(es * 0.016, 0.0285, 0.0955),
+          new THREE.Vector3(es * 0.027, 0.0332, 0.0945),
+          new THREE.Vector3(es * 0.039, 0.0335, 0.0905),
+          new THREE.Vector3(es * 0.050, 0.0292, 0.0825),
+        ]);
+        const browSegs = 14;
+        const browRadSegs = 8;
+        const browGeo = new THREE.TubeGeometry(browCurve, browSegs, 0.0036, browRadSegs, false);
+        const bPos = browGeo.attributes.position;
+        const bCenter = new THREE.Vector3();
+        const bVert = new THREE.Vector3();
+        for (let i = 0; i <= browSegs; i++) {
+          const t = i / browSegs;
+          browCurve.getPointAt(t, bCenter);
+          // Fuller medial head, gently arched body, finely tapered lateral tail
+          const taper = t < 0.25
+            ? THREE.MathUtils.lerp(0.88, 1.08, t / 0.25)
+            : THREE.MathUtils.lerp(1.08, 0.28, (t - 0.25) / 0.75);
+          for (let j = 0; j <= browRadSegs; j++) {
+            const idx = i * (browRadSegs + 1) + j;
+            bVert.fromBufferAttribute(bPos, idx).sub(bCenter);
+            bVert.x *= taper;
+            bVert.y *= taper * 0.85;
+            bVert.z *= taper * 0.72;
+            bVert.add(bCenter);
+            bPos.setXYZ(idx, bVert.x, bVert.y, bVert.z);
+          }
+        }
+        browGeo.computeVertexNormals();
+        const brow = new THREE.Mesh(browGeo, matSilverBrow);
         headGroup.add(brow);
 
         const ear = new THREE.Mesh(new THREE.SphereGeometry(0.023, 14, 14), matSkin);
@@ -1879,33 +2037,47 @@
       mouthMesh.position.set(0, -0.044, 0.093);
       headGroup.add(mouthMesh);
 
-      // Layered silver-grey hair cap with sideburns and natural hairline contour
+      // Scalp-only silver-grey hair cap contoured cleanly above the forehead, temples, and nape
       const hairGroup = new THREE.Group();
       headGroup.add(hairGroup);
 
       const hairCap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.107, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        new THREE.SphereGeometry(0.1065, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.48),
         matHair
       );
-      hairCap.scale.set(0.94, 1.07, 1.01);
-      hairCap.rotation.x = -0.32;
-      hairCap.position.set(0, 0.015, -0.011);
+      hairCap.scale.set(0.93, 1.08, 0.99);
+      hairCap.rotation.x = -0.34;
+      hairCap.position.set(0, 0.014, -0.012);
+      hairCap.castShadow = true;
       hairGroup.add(hairCap);
 
-      const backHair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.102, 22, 18, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      // Subtle crown hair volume strictly on top of the scalp
+      const crownHair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.084, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.55),
         matHair
       );
-      backHair.scale.set(0.92, 1.02, 0.96);
-      backHair.rotation.x = -1.18;
-      backHair.position.set(0, -0.008, -0.016);
+      crownHair.scale.set(0.94, 0.52, 1.02);
+      crownHair.position.set(0, 0.078, -0.008);
+      crownHair.rotation.x = -0.08;
+      crownHair.castShadow = true;
+      hairGroup.add(crownHair);
+
+      // Occipital scalp coverage at the back of the head above the nape
+      const backHair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.103, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.48),
+        matHair
+      );
+      backHair.scale.set(0.92, 1.02, 0.97);
+      backHair.rotation.x = -1.25;
+      backHair.position.set(0, 0.004, -0.014);
+      backHair.castShadow = true;
       hairGroup.add(backHair);
 
       for (const hs of [-1, 1]) {
-        const sideburn = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.042, 0.022), matHair);
-        sideburn.position.set(hs * 0.091, 0.012, 0.016);
-        sideburn.rotation.z = hs * 0.06;
-        hairGroup.add(sideburn);
+        const templeHair = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 12), matHair);
+        templeHair.scale.set(0.38, 1.05, 1.05);
+        templeHair.position.set(hs * 0.088, 0.042, 0.002);
+        hairGroup.add(templeHair);
       }
 
       // ---------------------------------------------------------------------
@@ -2017,6 +2189,22 @@
         sleeveMesh.castShadow = true;
         sleeveMesh.receiveShadow = true;
         shoulderGroup.add(sleeveMesh);
+
+        // Stitched rolled sleeve cuff band at forearm
+        const cuffTangent = sleeveCurve.getTangentAt(1.0).normalize();
+        const cuffQuat = new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          cuffTangent
+        );
+        const sleeveCuff = new THREE.Mesh(
+          new THREE.TorusGeometry(0.046, 0.0045, 10, 22),
+          matKurta
+        );
+        sleeveCuff.position.copy(sleeveEndPos);
+        sleeveCuff.quaternion.copy(cuffQuat);
+        sleeveCuff.rotateX(Math.PI / 2);
+        sleeveCuff.castShadow = true;
+        shoulderGroup.add(sleeveCuff);
 
         const armStartPos = new THREE.Vector3().lerpVectors(deltoidMid, upperMid, 0.45);
         const forearmMid = new THREE.Vector3().lerpVectors(elbowPos, wristPos, 0.46);
