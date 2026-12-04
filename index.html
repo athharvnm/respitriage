@@ -334,8 +334,8 @@
           duration: 8.0,
           subtitle: 'Inside the branded RespiTriage ESP32-S3 engine, dual sensor streams synchronize and travel directly to the smartphone.',
           vo: 'Inside the branded RespiTriage ESP32 S3 engine, dual sensor streams synchronize and travel directly to the smartphone.',
-          camPos: [-0.48, 0.98, 1.32],
-          camTarget: [-0.35, 0.64, 0.82],
+          camPos: [-0.52, 0.98, 1.34],
+          camTarget: [-0.39, 0.64, 0.82],
           action: 'engine',
         },
         {
@@ -343,8 +343,8 @@
           duration: 8.0,
           subtitle: 'One swipe on the RespiTriage app runs offline LiteRT edge AI—analyzing acoustic and oxygen biomarkers with no internet required.',
           vo: 'One swipe on the RespiTriage app runs offline LiteRT edge AI, analyzing acoustic and oxygen biomarkers with no internet required.',
-          camPos: [-0.62, 0.95, 1.26],
-          camTarget: [-0.55, 0.69, 0.78],
+          camPos: [-0.71, 0.95, 1.26],
+          camTarget: [-0.66, 0.69, 0.77],
           action: 'swipe',
         },
         {
@@ -352,8 +352,8 @@
           duration: 7.5,
           subtitle: 'Low SpO₂ at 89% and abnormal vibration trigger an immediate Red Hospital Referral—getting urgent care in time.',
           vo: 'Low SpO2 at 89 percent and abnormal vibration trigger an immediate Red Hospital Referral, getting urgent care in time.',
-          camPos: [-0.56, 0.93, 1.22],
-          camTarget: [-0.55, 0.69, 0.78],
+          camPos: [-0.65, 0.93, 1.22],
+          camTarget: [-0.66, 0.69, 0.77],
           action: 'result',
         },
         {
@@ -362,7 +362,7 @@
           subtitle: 'RespiTriage: affordable, offline respiratory triage empowering frontline care across every village.',
           vo: 'RespiTriage: affordable, offline respiratory triage empowering frontline care across every village.',
           camPos: [0.38, 1.34, 2.38],
-          camTarget: [-0.14, 0.85, 0.78],
+          camTarget: [-0.16, 0.85, 0.78],
           action: 'outro',
         },
       ];
@@ -919,7 +919,15 @@
         bumpScale: 0.006,
         roughness: 0.84,
       });
-      const matTerracotta = new THREE.MeshStandardMaterial({ color: '#B4532A', roughness: 0.78 });
+      const matTerracotta = new THREE.MeshStandardMaterial({
+        color: '#B4532A',
+        roughness: 0.78,
+        side: THREE.DoubleSide,
+      });
+      const matPotInterior = new THREE.MeshStandardMaterial({
+        color: '#3A1A0D',
+        roughness: 0.95,
+      });
       const matDarkMetal = new THREE.MeshStandardMaterial({
         color: '#162223',
         roughness: 0.32,
@@ -985,20 +993,32 @@
       roofBeam.castShadow = true;
       scene.add(roofBeam);
 
+      // Thick-walled lathe profile (outer wall + rolled lip + inner wall) so mud pots never look hollow or broken
       const matkaPoints = [
         new THREE.Vector2(0.0, 0.0),
-        new THREE.Vector2(0.11, 0.02),
+        new THREE.Vector2(0.11, 0.015),
         new THREE.Vector2(0.19, 0.14),
         new THREE.Vector2(0.18, 0.26),
-        new THREE.Vector2(0.09, 0.34),
-        new THREE.Vector2(0.11, 0.39),
+        new THREE.Vector2(0.095, 0.34),
+        new THREE.Vector2(0.118, 0.388),
+        new THREE.Vector2(0.104, 0.396),
+        new THREE.Vector2(0.082, 0.34),
+        new THREE.Vector2(0.155, 0.25),
+        new THREE.Vector2(0.0, 0.25),
       ];
-      const matkaGeo = new THREE.LatheGeometry(matkaPoints, 24);
+      const matkaGeo = new THREE.LatheGeometry(matkaPoints, 32);
+      matkaGeo.computeVertexNormals();
+
       const matkaPot = new THREE.Mesh(matkaGeo, matTerracotta);
       matkaPot.position.set(1.12, 0.12, -0.68);
       matkaPot.castShadow = true;
       matkaPot.receiveShadow = true;
       scene.add(matkaPot);
+
+      const matkaInnerFill = new THREE.Mesh(new THREE.CircleGeometry(0.092, 24), matPotInterior);
+      matkaInnerFill.rotation.x = -Math.PI / 2;
+      matkaInnerFill.position.set(1.12, 0.455, -0.68);
+      scene.add(matkaInnerFill);
 
       const planter = new THREE.Mesh(matkaGeo, matTerracotta);
       planter.scale.set(0.85, 0.72, 0.85);
@@ -1006,6 +1026,14 @@
       planter.castShadow = true;
       planter.receiveShadow = true;
       scene.add(planter);
+
+      const planterSoilFill = new THREE.Mesh(
+        new THREE.CircleGeometry(0.082, 24),
+        new THREE.MeshStandardMaterial({ color: '#4A321F', roughness: 0.96 })
+      );
+      planterSoilFill.rotation.x = -Math.PI / 2;
+      planterSoilFill.position.set(-1.68, 0.365, -0.52);
+      scene.add(planterSoilFill);
 
       const dustCount = 90;
       const dustGeo = new THREE.BufferGeometry();
@@ -1084,8 +1112,8 @@
       weaveSurface.receiveShadow = true;
       charpai.add(weaveSurface);
 
-      const equipMat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.012, 0.56), matMat);
-      equipMat.position.set(-0.34, cotHeight + 0.031, 0.04);
+      const equipMat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.012, 0.56), matMat);
+      equipMat.position.set(-0.37, cotHeight + 0.031, 0.04);
       equipMat.receiveShadow = true;
       charpai.add(equipMat);
 
@@ -1581,8 +1609,8 @@
       }
 
       const phoneGroup = new THREE.Group();
-      phoneGroup.position.set(-0.58, cotHeight + 0.038, 0.72);
-      phoneGroup.rotation.y = 0.56;
+      phoneGroup.position.set(-0.69, cotHeight + 0.038, 0.71);
+      phoneGroup.rotation.y = 0.54;
       scene.add(phoneGroup);
 
       const standBase = new THREE.Mesh(
@@ -1655,41 +1683,94 @@
       const torsoGroup = new THREE.Group();
       villagerRoot.add(torsoGroup);
 
-      const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.168, 22, 16), matDhoti);
-      pelvis.scale.set(1.06, 0.56, 0.94);
-      pelvis.position.set(0, 0.075, 0.01);
+      // Anatomically flattened seated pelvic base resting naturally on the woven charpai
+      const pelvisGeo = new THREE.SphereGeometry(0.168, 28, 22);
+      const pVerts = pelvisGeo.attributes.position;
+      for (let i = 0; i < pVerts.count; i++) {
+        let px = pVerts.getX(i);
+        let py = pVerts.getY(i);
+        let pz = pVerts.getZ(i);
+
+        px *= 1.08;
+        py *= 0.44;
+        pz *= 0.96;
+
+        // Flatten the underside where weight rests on the cot surface and contour the front lap
+        if (py < -0.025) {
+          py = -0.025 + (py + 0.025) * 0.28;
+        }
+        if (pz > 0.04) {
+          py -= (pz - 0.04) * 0.14;
+        }
+        pVerts.setXYZ(i, px, py, pz);
+      }
+      pelvisGeo.computeVertexNormals();
+
+      const pelvis = new THREE.Mesh(pelvisGeo, matDhoti);
+      pelvis.position.set(0, 0.056, 0.015);
       pelvis.castShadow = true;
+      pelvis.receiveShadow = true;
       torsoGroup.add(pelvis);
 
-      const centerPleat = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.048, 0.076, 0.34, 14),
-        matDhoti
-      );
-      centerPleat.position.set(0, -0.10, 0.14);
-      centerPleat.rotation.x = -0.18;
+      // Soft, natural dhoti lap drape tucked smoothly between the thighs (replaces rigid center cylinder)
+      const lapDrapeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.058, 0.03),
+        new THREE.Vector3(0, 0.028, 0.155),
+        new THREE.Vector3(0, -0.065, 0.228),
+        new THREE.Vector3(0, -0.225, 0.236),
+      ]);
+      const lapSegs = 28;
+      const lapRadSegs = 16;
+      const lapDrapeGeo = new THREE.TubeGeometry(lapDrapeCurve, lapSegs, 0.042, lapRadSegs, false);
+      const ldPos = lapDrapeGeo.attributes.position;
+      const ldCenter = new THREE.Vector3();
+      const ldVert = new THREE.Vector3();
+      for (let i = 0; i <= lapSegs; i++) {
+        const t = i / lapSegs;
+        lapDrapeCurve.getPointAt(t, ldCenter);
+        const widthScale = THREE.MathUtils.lerp(1.18, 0.72, t);
+        const depthScale = THREE.MathUtils.lerp(0.45, 0.36, t);
+        const pleatWave = 1.0 + Math.sin(t * Math.PI * 6.0) * 0.04;
+        for (let j = 0; j <= lapRadSegs; j++) {
+          const idx = i * (lapRadSegs + 1) + j;
+          ldVert.fromBufferAttribute(ldPos, idx).sub(ldCenter);
+          ldVert.x *= widthScale * pleatWave;
+          ldVert.y *= depthScale;
+          ldVert.z *= depthScale * pleatWave;
+          ldVert.add(ldCenter);
+          ldPos.setXYZ(idx, ldVert.x, ldVert.y, ldVert.z);
+        }
+      }
+      lapDrapeGeo.computeVertexNormals();
+
+      const centerPleat = new THREE.Mesh(lapDrapeGeo, matDhoti);
       centerPleat.castShadow = true;
+      centerPleat.receiveShadow = true;
       torsoGroup.add(centerPleat);
 
-      // Layered front dhoti cascade pleats & traditional waist sash
-      for (let p = -2; p <= 2; p++) {
+      // Subtle vertical cloth pleat creases along the front dhoti apron
+      for (const p of [-1, 0, 1]) {
+        const pleatCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(p * 0.015, 0.036, 0.145),
+          new THREE.Vector3(p * 0.018, -0.062, 0.236),
+          new THREE.Vector3(p * 0.016, -0.222, 0.244),
+        ]);
         const pleatFold = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.009, 0.015, 0.33, 10),
+          new THREE.TubeGeometry(pleatCurve, 16, 0.0055, 8, false),
           matDhoti
         );
-        pleatFold.position.set(p * 0.014, -0.098, 0.165 - Math.abs(p) * 0.006);
-        pleatFold.rotation.x = -0.17;
-        pleatFold.rotation.z = p * 0.03;
+        pleatFold.scale.set(1.1, 1.0, 0.65);
         pleatFold.castShadow = true;
         torsoGroup.add(pleatFold);
       }
 
       const dhotiWaistBand = new THREE.Mesh(
-        new THREE.TorusGeometry(0.166, 0.018, 12, 28),
+        new THREE.TorusGeometry(0.168, 0.014, 12, 28),
         matDhoti
       );
-      dhotiWaistBand.scale.set(1.08, 0.86, 1.0);
-      dhotiWaistBand.rotation.x = Math.PI / 2 + 0.06;
-      dhotiWaistBand.position.set(0, 0.088, 0.008);
+      dhotiWaistBand.scale.set(1.10, 0.85, 0.85);
+      dhotiWaistBand.rotation.x = Math.PI / 2 + 0.04;
+      dhotiWaistBand.position.set(0, 0.072, 0.008);
       dhotiWaistBand.castShadow = true;
       torsoGroup.add(dhotiWaistBand);
 
@@ -1741,100 +1822,174 @@
       collarRing.position.set(0, 0.515, 0.008);
       torsoGroup.add(collarRing);
 
-      // Subtle cotton front placket & small mother-of-pearl buttons
-      const innerPlacket = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.20, 0.015), matKurta);
-      innerPlacket.position.set(0, 0.39, 0.139);
-      innerPlacket.rotation.x = -0.05;
-      torsoGroup.add(innerPlacket);
+      // Flush-mounted realistic mother-of-pearl kurta buttons & subtle thread loops directly on the chest fabric
+      const matButton = new THREE.MeshStandardMaterial({
+        color: '#E5DEC9',
+        roughness: 0.34,
+        metalness: 0.08,
+      });
+      const matThread = new THREE.MeshStandardMaterial({
+        color: '#8C7B65',
+        roughness: 0.85,
+      });
+      const buttonConfigs = [
+        { y: 0.468, z: 0.1355, tiltX: -0.28 },
+        { y: 0.422, z: 0.1435, tiltX: -0.09 },
+        { y: 0.376, z: 0.1455, tiltX: 0.02 },
+      ];
+      for (const bc of buttonConfigs) {
+        const btnGroup = new THREE.Group();
+        btnGroup.position.set(0, bc.y, bc.z);
+        btnGroup.rotation.x = bc.tiltX;
 
-      const matButton = new THREE.MeshStandardMaterial({ color: '#FFFDF9', roughness: 0.28, metalness: 0.1 });
-      for (let b = 0; b < 3; b++) {
-        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.004, 12), matButton);
-        btn.rotation.x = Math.PI / 2 - 0.05;
-        btn.position.set(0, 0.455 - b * 0.055, 0.145 + b * 0.0026);
-        torsoGroup.add(btn);
+        // Domed button disc with raised rim
+        const btnDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.0044, 0.0048, 0.0022, 16),
+          matButton
+        );
+        btnDisc.rotation.x = Math.PI / 2;
+        btnGroup.add(btnDisc);
+
+        const btnRim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.0041, 0.0007, 8, 16),
+          matButton
+        );
+        btnRim.position.z = 0.001;
+        btnGroup.add(btnRim);
+
+        // Cross-stitched center thread
+        const stitchA = new THREE.Mesh(new THREE.BoxGeometry(0.0032, 0.0007, 0.0008), matThread);
+        stitchA.position.z = 0.0012;
+        stitchA.rotation.z = Math.PI / 4;
+        btnGroup.add(stitchA);
+
+        const stitchB = new THREE.Mesh(new THREE.BoxGeometry(0.0032, 0.0007, 0.0008), matThread);
+        stitchB.position.z = 0.0012;
+        stitchB.rotation.z = -Math.PI / 4;
+        btnGroup.add(stitchB);
+
+        torsoGroup.add(btnGroup);
       }
 
       for (const side of [-1, 1]) {
         const hipGroup = new THREE.Group();
-        hipGroup.position.set(side * 0.098, 0.068, 0.02);
+        hipGroup.position.set(side * 0.094, 0.068, 0.005);
         villagerRoot.add(hipGroup);
 
-        // Anatomically tapered thigh (wider hip/quadriceps tapering smoothly toward the distal femur)
-        const thigh = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.062, 0.084, 0.23, 20),
-          matDhoti
-        );
-        thigh.scale.set(1.06, 1.0, 0.94);
-        thigh.rotation.x = Math.PI / 2;
-        thigh.position.set(0, -0.004, 0.11);
-        thigh.castShadow = true;
-        thigh.receiveShadow = true;
-        hipGroup.add(thigh);
+        // Continuous organic leg profile (hip -> quadriceps -> sculpted knee joint -> draped dhoti calf -> ankle)
+        // built from a single smooth CatmullRomCurve3 TubeGeometry so hip, thigh, knee, and calf blend with zero seams
+        const hipOrigin = new THREE.Vector3(0, 0.008, -0.025);
+        const midThigh = new THREE.Vector3(side * 0.004, 0.002, 0.115);
+        const kneeJointPos = new THREE.Vector3(side * 0.006, -0.008, 0.232);
+        const upperCalfPos = new THREE.Vector3(side * 0.006, -0.105, 0.244);
+        const lowerCalfPos = new THREE.Vector3(side * 0.005, -0.268, 0.238);
 
-        // Quad muscle volume & dhoti drape over mid-thigh
-        const quadContour = new THREE.Mesh(new THREE.SphereGeometry(0.074, 18, 16), matDhoti);
-        quadContour.scale.set(1.04, 0.88, 1.65);
-        quadContour.position.set(0, 0.004, 0.115);
-        quadContour.castShadow = true;
-        hipGroup.add(quadContour);
+        const dhotiLegCurve = new THREE.CatmullRomCurve3(
+          [hipOrigin, midThigh, kneeJointPos, upperCalfPos, lowerCalfPos],
+          false,
+          'centripetal'
+        );
+
+        const dLegSegs = 44;
+        const dLegRadSegs = 24;
+        const dhotiLegGeo = new THREE.TubeGeometry(dhotiLegCurve, dLegSegs, 0.064, dLegRadSegs, false);
+        const dlPos = dhotiLegGeo.attributes.position;
+        const dlCenter = new THREE.Vector3();
+        const dlVert = new THREE.Vector3();
+        const dlTangent = new THREE.Vector3();
+
+        for (let i = 0; i <= dLegSegs; i++) {
+          const t = i / dLegSegs;
+          dhotiLegCurve.getPointAt(t, dlCenter);
+          dhotiLegCurve.getTangentAt(t, dlTangent);
+
+          // Natural anatomical taper: full hip/gluteal root (1.32) -> tapered distal thigh (0.94) ->
+          // subtle femoral condyle/patella knee contour (0.98) -> draped dhoti calf (0.86)
+          let radScale;
+          if (t < 0.42) {
+            radScale = THREE.MathUtils.lerp(1.34, 0.94, t / 0.42);
+          } else if (t < 0.56) {
+            const kneeCurve = Math.sin(((t - 0.42) / 0.14) * Math.PI) * 0.06;
+            radScale = THREE.MathUtils.lerp(0.94, 0.92, (t - 0.42) / 0.14) + kneeCurve;
+          } else {
+            radScale = THREE.MathUtils.lerp(0.92, 0.82, (t - 0.56) / 0.44);
+          }
+
+          // Subtle fabric drape ridges along the dhoti leg wrap
+          const drapeRipple = 1.0 + Math.sin(t * Math.PI * 10.0 + side * 0.8) * 0.022;
+
+          for (let j = 0; j <= dLegRadSegs; j++) {
+            const idx = i * (dLegRadSegs + 1) + j;
+            dlVert.fromBufferAttribute(dlPos, idx).sub(dlCenter);
+
+            // Slightly wider mediolateral thigh/knee width and natural anterior patella shape
+            const patellaBoost =
+              t > 0.43 && t < 0.54 && dlVert.z > 0.015
+                ? Math.sin(((t - 0.43) / 0.11) * Math.PI) * 0.008
+                : 0;
+
+            dlVert.x *= radScale * 1.06 * drapeRipple;
+            dlVert.y *= radScale * 0.94 * drapeRipple;
+            dlVert.z = dlVert.z * radScale * drapeRipple + patellaBoost;
+
+            dlVert.add(dlCenter);
+            dlPos.setXYZ(idx, dlVert.x, dlVert.y, dlVert.z);
+          }
+        }
+        dhotiLegGeo.computeVertexNormals();
+
+        const dhotiLegMesh = new THREE.Mesh(dhotiLegGeo, matDhoti);
+        dhotiLegMesh.castShadow = true;
+        dhotiLegMesh.receiveShadow = true;
+        hipGroup.add(dhotiLegMesh);
+
+        // Soft hip-to-pelvis dhoti wrap bridge so the upper thigh fuses organically into the seated pelvis
+        const hipBridge = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 16), matDhoti);
+        hipBridge.scale.set(1.05, 0.78, 1.32);
+        hipBridge.position.set(side * -0.006, 0.008, 0.025);
+        hipBridge.castShadow = true;
+        hipGroup.add(hipBridge);
 
         const kneeGroup = new THREE.Group();
-        kneeGroup.position.set(0, -0.006, 0.228);
+        kneeGroup.position.set(side * 0.005, -0.008, 0.238);
         hipGroup.add(kneeGroup);
 
-        // Sculpted femoral condyles & patella (kneecap) joint
-        const kneeJoint = new THREE.Mesh(new THREE.SphereGeometry(0.056, 18, 16), matDhoti);
-        kneeJoint.scale.set(1.04, 0.96, 1.08);
-        kneeJoint.castShadow = true;
-        kneeGroup.add(kneeJoint);
-
-        const patellaCap = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 12), matDhoti);
-        patellaCap.scale.set(1.12, 1.18, 0.72);
-        patellaCap.position.set(0, 0.006, 0.044);
-        kneeGroup.add(patellaCap);
-
-        const dhotiCalf = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.058, 0.052, 0.27, 22),
-          matDhoti
-        );
-        dhotiCalf.position.set(0, -0.138, 0.004);
-        dhotiCalf.castShadow = true;
-        kneeGroup.add(dhotiCalf);
-
-        // Diagonal dhoti wrap ridges around upper thigh & shin
-        for (let f = 0; f < 3; f++) {
-          const legFold = new THREE.Mesh(
-            new THREE.TorusGeometry(0.056 - f * 0.002, 0.0038, 8, 20),
-            matDhoti
-          );
-          legFold.rotation.x = Math.PI / 2 + 0.18;
-          legFold.rotation.y = side * 0.14;
-          legFold.position.set(0, -0.065 - f * 0.068, 0.004);
-          kneeGroup.add(legFold);
-        }
-
         const hemTrim = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.053, 0.053, 0.018, 18),
+          new THREE.CylinderGeometry(0.053, 0.053, 0.016, 20),
           matGoldTrim
         );
-        hemTrim.position.set(0, -0.268, 0.004);
+        hemTrim.position.set(0, -0.262, 0.0);
         kneeGroup.add(hemTrim);
 
-        const lowerShin = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.042, 0.033, 0.25, 16),
-          matSkin
-        );
-        lowerShin.position.set(0, -0.398, 0.004);
+        // Anatomically tapered bare lower leg (gastrocnemius/shin tapering down into malleoli/ankle)
+        const shinGeo = new THREE.CylinderGeometry(0.044, 0.031, 0.265, 18, 8);
+        const shPos = shinGeo.attributes.position;
+        for (let i = 0; i < shPos.count; i++) {
+          const sy = shPos.getY(i);
+          const sz = shPos.getZ(i);
+          const yNorm = (sy + 0.1325) / 0.265; // 0 at ankle, 1 at upper shin
+          // Subtle posterior calf curve and anterior tibial crest
+          const calfCurve = Math.sin(yNorm * Math.PI) * -0.006;
+          shPos.setZ(i, sz * 1.08 + calfCurve);
+        }
+        shinGeo.computeVertexNormals();
+
+        const lowerShin = new THREE.Mesh(shinGeo, matSkin);
+        lowerShin.position.set(0, -0.392, 0.0);
         lowerShin.castShadow = true;
         kneeGroup.add(lowerShin);
 
         const ankleGroup = new THREE.Group();
-        ankleGroup.position.set(0, -0.528, 0.004);
+        ankleGroup.position.set(0, -0.528, 0.0);
         kneeGroup.add(ankleGroup);
 
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.036, 0.165), matSkin);
-        foot.position.set(0, -0.014, 0.042);
+        const ankleJoint = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 12), matSkin);
+        ankleJoint.scale.set(0.95, 0.85, 1.15);
+        ankleJoint.position.set(0, -0.004, 0.012);
+        ankleGroup.add(ankleJoint);
+
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.034, 0.165), matSkin);
+        foot.position.set(0, -0.015, 0.044);
         foot.castShadow = true;
         ankleGroup.add(foot);
 
@@ -1851,8 +2006,8 @@
         ankleGroup.add(sandalStrap);
       }
 
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.053, 0.062, 0.11, 18), matSkin);
-      neck.position.set(0, 0.54, 0.01);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.064, 0.13, 20), matSkin);
+      neck.position.set(0, 0.545, 0.006);
       torsoGroup.add(neck);
 
       const collarGroup = new THREE.Group();
@@ -1875,11 +2030,62 @@
       piezoPod.position.set(0, -0.006, 0.068);
       collarGroup.add(piezoPod);
 
+      // RespiTriage logo emblem mounted on the front face of the piezo neckpiece pod
+      const neckLogoCanvas = document.createElement('canvas');
+      neckLogoCanvas.width = 256;
+      neckLogoCanvas.height = 256;
+      const nlCtx = neckLogoCanvas.getContext('2d');
+      nlCtx.fillStyle = '#FFFFFF';
+      nlCtx.beginPath();
+      nlCtx.arc(128, 128, 122, 0, Math.PI * 2);
+      nlCtx.fill();
+      nlCtx.strokeStyle = '#0D8A7E';
+      nlCtx.lineWidth = 10;
+      nlCtx.stroke();
+
+      nlCtx.save();
+      nlCtx.translate(38, 42);
+      nlCtx.scale(3.1, 3.1);
+      nlCtx.strokeStyle = '#0D8A7E';
+      nlCtx.lineWidth = 5.5;
+      nlCtx.lineCap = 'round';
+      nlCtx.lineJoin = 'round';
+      nlCtx.beginPath();
+      nlCtx.arc(28, 24, 18, Math.PI, 0, false);
+      nlCtx.stroke();
+      nlCtx.beginPath();
+      nlCtx.moveTo(6, 27);
+      nlCtx.lineTo(17, 27);
+      nlCtx.lineTo(22, 15);
+      nlCtx.lineTo(29, 36);
+      nlCtx.lineTo(35, 23);
+      nlCtx.lineTo(45, 23);
+      nlCtx.stroke();
+      nlCtx.fillStyle = '#0D8A7E';
+      nlCtx.beginPath();
+      nlCtx.arc(46, 36, 5.5, 0, Math.PI * 2);
+      nlCtx.fill();
+      nlCtx.restore();
+
+      nlCtx.font = '800 32px Inter, system-ui, sans-serif';
+      nlCtx.textAlign = 'center';
+      nlCtx.fillStyle = '#0A3330';
+      nlCtx.fillText('RespiTriage', 128, 204);
+
+      const neckLogoTex = new THREE.CanvasTexture(neckLogoCanvas);
+      neckLogoTex.anisotropy = 8;
+      const neckLogoBadge = new THREE.Mesh(
+        new THREE.CircleGeometry(0.0145, 24),
+        new THREE.MeshBasicMaterial({ map: neckLogoTex })
+      );
+      neckLogoBadge.position.set(0, -0.006, 0.0778);
+      collarGroup.add(neckLogoBadge);
+
       const piezoRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.016, 0.0032, 10, 22),
+        new THREE.TorusGeometry(0.0175, 0.0028, 10, 24),
         matTealGlow
       );
-      piezoRing.position.set(0, -0.006, 0.077);
+      piezoRing.position.set(0, -0.006, 0.0775);
       collarGroup.add(piezoRing);
 
       const collarBoot = new THREE.Mesh(
@@ -1891,31 +2097,57 @@
       collarGroup.add(collarBoot);
 
       const collarCableAnchor = new THREE.Object3D();
-      collarCableAnchor.position.set(-0.042, -0.020, 0.064);
+      collarCableAnchor.position.set(-0.042, -0.020, 0.066);
       collarGroup.add(collarCableAnchor);
 
       const headGroup = new THREE.Group();
       headGroup.position.set(0, 0.67, 0.02);
       torsoGroup.add(headGroup);
 
-      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.104, 28, 28), matSkin);
-      cranium.scale.set(0.91, 1.08, 0.98);
-      cranium.castShadow = true;
-      headGroup.add(cranium);
+      // Unified anatomically sculpted head & jaw-chin geometry (single continuous mesh so cranium, cheeks, jawline, and chin blend seamlessly)
+      const headGeo = new THREE.SphereGeometry(0.104, 36, 32);
+      const hPos = headGeo.attributes.position;
+      for (let i = 0; i < hPos.count; i++) {
+        let hx = hPos.getX(i);
+        let hy = hPos.getY(i);
+        let hz = hPos.getZ(i);
 
-      const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.076, 20, 20), matSkin);
-      jaw.scale.set(0.86, 0.86, 0.92);
-      jaw.position.set(0, -0.048, 0.022);
-      headGroup.add(jaw);
+        // Base cranial proportions
+        hx *= 0.91;
+        hy *= 1.08;
+        hz *= 0.98;
 
-      // Subtle, softly blended malar (cheekbone) contour integrated into the cranial contour
-      for (const cs of [-1, 1]) {
-        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 16), matSkin);
-        cheek.scale.set(0.95, 1.15, 0.55);
-        cheek.position.set(cs * 0.046, -0.008, 0.068);
-        cheek.rotation.y = cs * 0.35;
-        headGroup.add(cheek);
+        // Smoothly taper and extend lower face into a natural jawline, chin, and submental neck transition
+        if (hy < 0.0) {
+          const lowerT = THREE.MathUtils.clamp(-hy / 0.112, 0, 1);
+          const smoothLower = lowerT * lowerT * (3 - 2 * lowerT);
+
+          // Narrow jaw width gently toward the chin while preserving realistic mandibular angles
+          const jawWidthTaper = THREE.MathUtils.lerp(1.0, 0.64, smoothLower);
+          hx *= jawWidthTaper;
+
+          // Elongate lower third of the face slightly for natural chin height
+          hy -= smoothLower * 0.020;
+
+          // Sculpt anterior chin prominence and smooth submental under-chin curve into the neck
+          if (hz > 0.0) {
+            const frontFactor = THREE.MathUtils.clamp(hz / 0.098, 0, 1);
+            const chinCurve = Math.sin(lowerT * Math.PI) * frontFactor * 0.014;
+            hz += chinCurve;
+          } else {
+            // Smoothly tuck the back/underside of the jaw into the upper neck
+            hz *= THREE.MathUtils.lerp(1.0, 0.72, smoothLower);
+          }
+        }
+
+        hPos.setXYZ(i, hx, hy, hz);
       }
+      headGeo.computeVertexNormals();
+
+      const cranium = new THREE.Mesh(headGeo, matSkin);
+      cranium.castShadow = true;
+      cranium.receiveShadow = true;
+      headGroup.add(cranium);
 
       const noseBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.014, 0.038, 12), matSkin);
       noseBridge.rotation.x = -0.28;
@@ -1992,32 +2224,84 @@
         const brow = new THREE.Mesh(browGeo, matSilverBrow);
         headGroup.add(brow);
 
-        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.023, 14, 14), matSkin);
-        ear.scale.set(0.42, 1.15, 0.72);
-        ear.position.set(es * 0.095, 0.002, -0.004);
-        headGroup.add(ear);
+        // Anatomically sculpted ear (outer helix rim, concha hollow, antihelix ridge, tragus, and earlobe)
+        const earGroup = new THREE.Group();
+        earGroup.position.set(es * 0.091, 0.002, -0.005);
+        earGroup.rotation.y = es * 0.22;
+        earGroup.rotation.z = -es * 0.08;
+        earGroup.rotation.x = -0.06;
+        headGroup.add(earGroup);
+
+        // Ear pinna base shell
+        const earPinna = new THREE.Mesh(new THREE.SphereGeometry(0.022, 18, 16), matSkin);
+        earPinna.scale.set(0.32, 1.18, 0.72);
+        earGroup.add(earPinna);
+
+        // Darker recessed concha bowl (inner ear hollow)
+        const matInnerEar = new THREE.MeshStandardMaterial({
+          color: '#522E1A',
+          roughness: 0.75,
+        });
+        const earConcha = new THREE.Mesh(new THREE.SphereGeometry(0.011, 14, 12), matInnerEar);
+        earConcha.scale.set(0.36, 1.05, 0.65);
+        earConcha.position.set(es * 0.0038, -0.001, 0.002);
+        earGroup.add(earConcha);
+
+        // Outer curved helix rim
+        const helixCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(es * 0.002, 0.006, 0.011),
+          new THREE.Vector3(es * 0.0045, 0.022, 0.005),
+          new THREE.Vector3(es * 0.0055, 0.020, -0.009),
+          new THREE.Vector3(es * 0.005, 0.002, -0.014),
+          new THREE.Vector3(es * 0.0035, -0.015, -0.009),
+        ]);
+        const helixGeo = new THREE.TubeGeometry(helixCurve, 18, 0.0027, 8, false);
+        const earHelix = new THREE.Mesh(helixGeo, matSkin);
+        earGroup.add(earHelix);
+
+        // Inner antihelix cartilage ridge
+        const antihelixCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(es * 0.0048, 0.013, 0.003),
+          new THREE.Vector3(es * 0.0052, 0.003, -0.006),
+          new THREE.Vector3(es * 0.0044, -0.009, -0.004),
+        ]);
+        const antihelixGeo = new THREE.TubeGeometry(antihelixCurve, 12, 0.0021, 8, false);
+        const earAntihelix = new THREE.Mesh(antihelixGeo, matSkin);
+        earGroup.add(earAntihelix);
+
+        // Anterior tragus flap in front of the ear canal
+        const earTragus = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 10, 10), matSkin);
+        earTragus.scale.set(0.65, 1.15, 0.75);
+        earTragus.position.set(es * 0.0045, -0.003, 0.0095);
+        earGroup.add(earTragus);
+
+        // Soft rounded earlobe at the bottom
+        const earLobe = new THREE.Mesh(new THREE.SphereGeometry(0.0072, 12, 12), matSkin);
+        earLobe.scale.set(0.56, 1.08, 0.85);
+        earLobe.position.set(es * 0.0025, -0.020, -0.002);
+        earGroup.add(earLobe);
       }
 
       // Sculpted layered salt-and-pepper moustache following the upper lip
       const moustacheGroup = new THREE.Group();
-      moustacheGroup.position.set(0, -0.028, 0.099);
+      moustacheGroup.position.set(0, -0.028, 0.107);
       headGroup.add(moustacheGroup);
 
       for (const ms of [-1, 1]) {
         const stacheCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 0.002, 0.004),
-          new THREE.Vector3(ms * 0.013, 0.001, 0.003),
+          new THREE.Vector3(0, 0.002, 0.005),
+          new THREE.Vector3(ms * 0.013, 0.001, 0.004),
           new THREE.Vector3(ms * 0.025, -0.004, -0.003),
-          new THREE.Vector3(ms * 0.034, -0.011, -0.012),
+          new THREE.Vector3(ms * 0.034, -0.011, -0.014),
         ]);
-        const stacheGeo = new THREE.TubeGeometry(stacheCurve, 14, 0.0056, 8, false);
+        const stacheGeo = new THREE.TubeGeometry(stacheCurve, 14, 0.0062, 8, false);
         const stPos = stacheGeo.attributes.position;
         const stCenter = new THREE.Vector3();
         const stVert = new THREE.Vector3();
         for (let i = 0; i <= 14; i++) {
           const t = i / 14;
           stacheCurve.getPointAt(t, stCenter);
-          const taper = THREE.MathUtils.lerp(1.05, 0.35, t);
+          const taper = THREE.MathUtils.lerp(1.08, 0.36, t);
           for (let j = 0; j <= 8; j++) {
             const idx = i * 9 + j;
             stVert.fromBufferAttribute(stPos, idx).sub(stCenter).multiplyScalar(taper).add(stCenter);
@@ -2029,12 +2313,27 @@
         moustacheGroup.add(stacheWing);
       }
 
+      // Natural upper and lower lips framing the mouth opening on the sculpted lower face
+      const matLip = new THREE.MeshStandardMaterial({
+        color: '#5C3022',
+        roughness: 0.58,
+      });
+      const upperLip = new THREE.Mesh(new THREE.SphereGeometry(0.017, 14, 10), matLip);
+      upperLip.scale.set(1.22, 0.34, 0.58);
+      upperLip.position.set(0, -0.038, 0.103);
+      headGroup.add(upperLip);
+
+      const lowerLip = new THREE.Mesh(new THREE.SphereGeometry(0.015, 14, 10), matLip);
+      lowerLip.scale.set(1.12, 0.38, 0.56);
+      lowerLip.position.set(0, -0.049, 0.101);
+      headGroup.add(lowerLip);
+
       const mouthMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.015, 12, 12),
-        new THREE.MeshBasicMaterial({ color: '#450A0A' })
+        new THREE.SphereGeometry(0.016, 14, 12),
+        new THREE.MeshBasicMaterial({ color: '#3B0909' })
       );
-      mouthMesh.scale.set(1.15, 0.24, 0.5);
-      mouthMesh.position.set(0, -0.044, 0.093);
+      mouthMesh.scale.set(1.18, 0.24, 0.55);
+      mouthMesh.position.set(0, -0.044, 0.1025);
       headGroup.add(mouthMesh);
 
       // Scalp-only silver-grey hair cap contoured cleanly above the forehead, temples, and nape
@@ -2579,25 +2878,41 @@
         engineUsbAnchor.getWorldPosition(pStart);
         phoneUsbAnchor.getWorldPosition(pEnd);
 
-        const mid1 = new THREE.Vector3(
-          THREE.MathUtils.lerp(pStart.x, pEnd.x, 0.35),
-          cotHeight + 0.056,
-          Math.max(pStart.z, pEnd.z) + 0.06
+        // Route smoothly in front of the engine, phone stand base, and mat so 100% of the cable stays visible above all surfaces
+        const minClearY = cotHeight + 0.068;
+        const frontZ = Math.max(pStart.z, pEnd.z) + 0.115;
+
+        const engineOut = new THREE.Vector3(
+          pStart.x - 0.055,
+          Math.max(pStart.y + 0.008, minClearY),
+          pStart.z + 0.052
         );
-        const mid2 = new THREE.Vector3(
-          THREE.MathUtils.lerp(pStart.x, pEnd.x, 0.72),
-          cotHeight + 0.058,
-          Math.max(pStart.z, pEnd.z) + 0.055
+        const deskLoop1 = new THREE.Vector3(
+          THREE.MathUtils.lerp(pStart.x, pEnd.x, 0.34),
+          minClearY + 0.006,
+          frontZ
+        );
+        const deskLoop2 = new THREE.Vector3(
+          THREE.MathUtils.lerp(pStart.x, pEnd.x, 0.68),
+          minClearY + 0.010,
+          frontZ + 0.010
+        );
+        const phoneApproach = new THREE.Vector3(
+          pEnd.x + 0.016,
+          Math.max(pEnd.y - 0.018, minClearY + 0.008),
+          pEnd.z + 0.058
         );
 
         activeUsbCurve = new THREE.CatmullRomCurve3(
-          [pStart, mid1, mid2, pEnd],
+          [pStart, engineOut, deskLoop1, deskLoop2, phoneApproach, pEnd],
           false,
-          'centripetal'
+          'centripetal',
+          0.5
         );
-        const geo = new THREE.TubeGeometry(activeUsbCurve, 36, 0.0052, 10, false);
+        const geo = new THREE.TubeGeometry(activeUsbCurve, 64, 0.0058, 12, false);
         usbWireMesh = new THREE.Mesh(geo, matUsbWire);
         usbWireMesh.castShadow = true;
+        usbWireMesh.renderOrder = 2;
         scene.add(usbWireMesh);
       }
       buildUsbOtgCable();
@@ -2613,28 +2928,27 @@
         collarCableAnchor.getWorldPosition(tmpCollarStart);
         enginePiezoAnchor.getWorldPosition(tmpCollarEnd);
 
-        const cMid1 = new THREE.Vector3(
-          tmpCollarStart.x - 0.06,
-          tmpCollarStart.y - 0.09,
-          tmpCollarStart.z + 0.08
+        // Keep the neckpiece cable draped slightly forward of the kurta chest and above the cot surface
+        const cCollarOut = tmpCollarStart.clone().add(new THREE.Vector3(-0.042, -0.032, 0.044));
+        const cChestSweep = new THREE.Vector3(
+          THREE.MathUtils.lerp(tmpCollarStart.x, tmpCollarEnd.x, 0.34),
+          THREE.MathUtils.lerp(tmpCollarStart.y, tmpCollarEnd.y, 0.52),
+          Math.max(tmpCollarStart.z, tmpCollarEnd.z) + 0.135
         );
-        const cMid2 = new THREE.Vector3(
-          THREE.MathUtils.lerp(tmpCollarStart.x, tmpCollarEnd.x, 0.55),
-          cotHeight + 0.24,
-          Math.max(tmpCollarStart.z, tmpCollarEnd.z) + 0.10
+        const cCotApproach = new THREE.Vector3(
+          THREE.MathUtils.lerp(tmpCollarStart.x, tmpCollarEnd.x, 0.74),
+          cotHeight + 0.115,
+          Math.max(tmpCollarStart.z, tmpCollarEnd.z) + 0.082
         );
-        const cMid3 = new THREE.Vector3(
-          tmpCollarEnd.x + 0.045,
-          tmpCollarEnd.y + 0.025,
-          tmpCollarEnd.z - 0.01
-        );
+        const cEngineIn = tmpCollarEnd.clone().add(new THREE.Vector3(0.068, 0.008, 0.008));
 
         activeCollarCurve = new THREE.CatmullRomCurve3(
-          [tmpCollarStart.clone(), cMid1, cMid2, cMid3, tmpCollarEnd.clone()],
+          [tmpCollarStart.clone(), cCollarOut, cChestSweep, cCotApproach, cEngineIn, tmpCollarEnd.clone()],
           false,
-          'centripetal'
+          'centripetal',
+          0.5
         );
-        const newCollarGeo = new THREE.TubeGeometry(activeCollarCurve, 44, 0.0052, 10, false);
+        const newCollarGeo = new THREE.TubeGeometry(activeCollarCurve, 56, 0.0054, 12, false);
         if (!collarWireMesh) {
           collarWireMesh = new THREE.Mesh(newCollarGeo, matCollarWire);
           collarWireMesh.castShadow = true;
@@ -2648,31 +2962,42 @@
           oximeterPortAnchor.getWorldPosition(tmpOxStart);
           engineOxAnchor.getWorldPosition(tmpOxEnd);
 
-          const oxMid1 = new THREE.Vector3(
-            tmpOxStart.x - 0.03,
-            tmpOxStart.y - 0.015,
-            tmpOxStart.z - 0.045
+          // Route the pulse oximeter cable forward and clear above the hand, cot rail, and mat so 100% is visible end to end
+          const minOxClearY = cotHeight + 0.105;
+          const oxFrontZ = Math.max(tmpOxStart.z, tmpOxEnd.z) + 0.118;
+
+          const oxGrommetOut = new THREE.Vector3(
+            tmpOxStart.x - 0.024,
+            Math.max(tmpOxStart.y + 0.012, minOxClearY + 0.025),
+            tmpOxStart.z - 0.026
           );
-          const oxMid2 = new THREE.Vector3(
-            THREE.MathUtils.lerp(tmpOxStart.x, tmpOxEnd.x, 0.52),
-            cotHeight + 0.085,
-            Math.max(tmpOxStart.z, tmpOxEnd.z) + 0.04
+          const oxHandClear = new THREE.Vector3(
+            THREE.MathUtils.lerp(tmpOxStart.x, tmpOxEnd.x, 0.28),
+            Math.max(tmpOxStart.y - 0.012, minOxClearY + 0.012),
+            oxFrontZ
           );
-          const oxMid3 = new THREE.Vector3(
-            tmpOxEnd.x + 0.045,
-            tmpOxEnd.y + 0.012,
-            tmpOxEnd.z + 0.012
+          const oxMidBridge = new THREE.Vector3(
+            THREE.MathUtils.lerp(tmpOxStart.x, tmpOxEnd.x, 0.62),
+            minOxClearY,
+            oxFrontZ + 0.008
+          );
+          const oxEngineIn = new THREE.Vector3(
+            tmpOxEnd.x + 0.058,
+            Math.max(tmpOxEnd.y + 0.018, minOxClearY - 0.010),
+            tmpOxEnd.z + 0.052
           );
 
           activeOxCurve = new THREE.CatmullRomCurve3(
-            [tmpOxStart.clone(), oxMid1, oxMid2, oxMid3, tmpOxEnd.clone()],
+            [tmpOxStart.clone(), oxGrommetOut, oxHandClear, oxMidBridge, oxEngineIn, tmpOxEnd.clone()],
             false,
-            'centripetal'
+            'centripetal',
+            0.5
           );
-          const newOxGeo = new THREE.TubeGeometry(activeOxCurve, 44, 0.0054, 10, false);
+          const newOxGeo = new THREE.TubeGeometry(activeOxCurve, 64, 0.0058, 12, false);
           if (!oxWireMesh) {
             oxWireMesh = new THREE.Mesh(newOxGeo, matOxWire);
             oxWireMesh.castShadow = true;
+            oxWireMesh.renderOrder = 2;
             scene.add(oxWireMesh);
           } else {
             oxWireMesh.geometry.dispose();
