@@ -2860,11 +2860,11 @@
               matDarkMetal
             );
             oxGrommet.rotation.x = Math.PI / 2;
-            oxGrommet.position.set(0, 0.003, -0.034);
+            oxGrommet.position.set(0, 0.003, 0.034);
             oxGroup.add(oxGrommet);
 
             oximeterPortAnchor = new THREE.Object3D();
-            oximeterPortAnchor.position.set(0, 0.003, -0.045);
+            oximeterPortAnchor.position.set(0, 0.003, 0.045);
             oxGroup.add(oximeterPortAnchor);
           }
         }
@@ -3010,14 +3010,14 @@
           oximeterPortAnchor.getWorldPosition(tmpOxStart);
           engineOxAnchor.getWorldPosition(tmpOxEnd);
 
-          // Route the pulse oximeter cable forward and clear above the hand, cot rail, and mat so 100% is visible end to end
+          // Route the pulse oximeter cable smoothly from the front (distal) end of the clip over to the ESP32-S3 engine
           const minOxClearY = cotHeight + 0.105;
-          const oxFrontZ = Math.max(tmpOxStart.z, tmpOxEnd.z) + 0.118;
+          const oxFrontZ = Math.max(tmpOxStart.z, tmpOxEnd.z) + 0.095;
 
           const oxGrommetOut = new THREE.Vector3(
-            tmpOxStart.x - 0.024,
-            Math.max(tmpOxStart.y + 0.012, minOxClearY + 0.025),
-            tmpOxStart.z - 0.026
+            tmpOxStart.x - 0.014,
+            Math.max(tmpOxStart.y + 0.004, minOxClearY + 0.025),
+            tmpOxStart.z + 0.042
           );
           const oxHandClear = new THREE.Vector3(
             THREE.MathUtils.lerp(tmpOxStart.x, tmpOxEnd.x, 0.28),
