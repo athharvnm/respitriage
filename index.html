@@ -1669,9 +1669,20 @@
       usbPlug.position.set(0, -pH / 2 - 0.011, 0);
       phoneTiltGroup.add(usbPlug);
 
+      const usbStrainRelief = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0068, 0.0085, 0.018, 12),
+        matDarkMetal
+      );
+      usbStrainRelief.position.set(0, -pH / 2 - 0.030, 0);
+      phoneTiltGroup.add(usbStrainRelief);
+
       const phoneUsbAnchor = new THREE.Object3D();
-      phoneUsbAnchor.position.set(0, -pH / 2 - 0.021, 0);
+      phoneUsbAnchor.position.set(0, -pH / 2 - 0.038, 0);
       phoneTiltGroup.add(phoneUsbAnchor);
+
+      const phoneUsbTangentGuide = new THREE.Object3D();
+      phoneUsbTangentGuide.position.set(0, -pH / 2 - 0.068, 0);
+      phoneTiltGroup.add(phoneUsbTangentGuide);
 
       // ---------------------------------------------------------------------
       // 9. ORGANICALLY SCULPTED SEATED VILLAGER
@@ -1683,53 +1694,57 @@
       const torsoGroup = new THREE.Group();
       villagerRoot.add(torsoGroup);
 
-      // Anatomically flattened seated pelvic base resting naturally on the woven charpai
-      const pelvisGeo = new THREE.SphereGeometry(0.168, 28, 22);
+      // Anatomically seated pelvis & hip cradle that blends smoothly under the kurta and into both thighs
+      const pelvisGeo = new THREE.SphereGeometry(0.168, 32, 24);
       const pVerts = pelvisGeo.attributes.position;
       for (let i = 0; i < pVerts.count; i++) {
         let px = pVerts.getX(i);
         let py = pVerts.getY(i);
         let pz = pVerts.getZ(i);
 
-        px *= 1.08;
-        py *= 0.44;
-        pz *= 0.96;
+        px *= 1.06;
+        py *= 0.42;
+        pz *= 0.94;
 
-        // Flatten the underside where weight rests on the cot surface and contour the front lap
-        if (py < -0.025) {
-          py = -0.025 + (py + 0.025) * 0.28;
+        // Flatten the seated base against the charpai and create a natural subtle groin/hip crease forward
+        if (py < -0.022) {
+          py = -0.022 + (py + 0.022) * 0.22;
         }
-        if (pz > 0.04) {
-          py -= (pz - 0.04) * 0.14;
+        if (pz > 0.02) {
+          const forwardT = THREE.MathUtils.clamp((pz - 0.02) / 0.14, 0, 1);
+          py -= forwardT * 0.026;
+          // Gentle central crease between left and right hip origins
+          const centerGroove = Math.exp(-Math.pow(px / 0.045, 2)) * forwardT * 0.014;
+          py -= centerGroove;
         }
         pVerts.setXYZ(i, px, py, pz);
       }
       pelvisGeo.computeVertexNormals();
 
       const pelvis = new THREE.Mesh(pelvisGeo, matDhoti);
-      pelvis.position.set(0, 0.056, 0.015);
+      pelvis.position.set(0, 0.052, 0.012);
       pelvis.castShadow = true;
       pelvis.receiveShadow = true;
       torsoGroup.add(pelvis);
 
-      // Soft, natural dhoti lap drape tucked smoothly between the thighs (replaces rigid center cylinder)
+      // Soft, natural dhoti lap drape tucked smoothly between the thighs
       const lapDrapeCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.058, 0.03),
-        new THREE.Vector3(0, 0.028, 0.155),
-        new THREE.Vector3(0, -0.065, 0.228),
+        new THREE.Vector3(0, 0.044, 0.065),
+        new THREE.Vector3(0, 0.016, 0.165),
+        new THREE.Vector3(0, -0.068, 0.226),
         new THREE.Vector3(0, -0.225, 0.236),
       ]);
       const lapSegs = 28;
       const lapRadSegs = 16;
-      const lapDrapeGeo = new THREE.TubeGeometry(lapDrapeCurve, lapSegs, 0.042, lapRadSegs, false);
+      const lapDrapeGeo = new THREE.TubeGeometry(lapDrapeCurve, lapSegs, 0.036, lapRadSegs, false);
       const ldPos = lapDrapeGeo.attributes.position;
       const ldCenter = new THREE.Vector3();
       const ldVert = new THREE.Vector3();
       for (let i = 0; i <= lapSegs; i++) {
         const t = i / lapSegs;
         lapDrapeCurve.getPointAt(t, ldCenter);
-        const widthScale = THREE.MathUtils.lerp(1.18, 0.72, t);
-        const depthScale = THREE.MathUtils.lerp(0.45, 0.36, t);
+        const widthScale = THREE.MathUtils.lerp(1.04, 0.72, t);
+        const depthScale = THREE.MathUtils.lerp(0.38, 0.34, t);
         const pleatWave = 1.0 + Math.sin(t * Math.PI * 6.0) * 0.04;
         for (let j = 0; j <= lapRadSegs; j++) {
           const idx = i * (lapRadSegs + 1) + j;
@@ -1751,12 +1766,12 @@
       // Subtle vertical cloth pleat creases along the front dhoti apron
       for (const p of [-1, 0, 1]) {
         const pleatCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(p * 0.015, 0.036, 0.145),
-          new THREE.Vector3(p * 0.018, -0.062, 0.236),
-          new THREE.Vector3(p * 0.016, -0.222, 0.244),
+          new THREE.Vector3(p * 0.014, 0.026, 0.155),
+          new THREE.Vector3(p * 0.017, -0.064, 0.233),
+          new THREE.Vector3(p * 0.015, -0.222, 0.242),
         ]);
         const pleatFold = new THREE.Mesh(
-          new THREE.TubeGeometry(pleatCurve, 16, 0.0055, 8, false),
+          new THREE.TubeGeometry(pleatCurve, 16, 0.005, 8, false),
           matDhoti
         );
         pleatFold.scale.set(1.1, 1.0, 0.65);
@@ -1765,18 +1780,18 @@
       }
 
       const dhotiWaistBand = new THREE.Mesh(
-        new THREE.TorusGeometry(0.168, 0.014, 12, 28),
+        new THREE.TorusGeometry(0.164, 0.012, 12, 28),
         matDhoti
       );
-      dhotiWaistBand.scale.set(1.10, 0.85, 0.85);
+      dhotiWaistBand.scale.set(1.08, 0.84, 0.85);
       dhotiWaistBand.rotation.x = Math.PI / 2 + 0.04;
       dhotiWaistBand.position.set(0, 0.072, 0.008);
       dhotiWaistBand.castShadow = true;
       torsoGroup.add(dhotiWaistBand);
 
       const kurtaProfile = [
-        new THREE.Vector2(0.0, 0.02),
-        new THREE.Vector2(0.182, 0.04),
+        new THREE.Vector2(0.0, 0.032),
+        new THREE.Vector2(0.176, 0.045),
         new THREE.Vector2(0.166, 0.15),
         new THREE.Vector2(0.158, 0.27),
         new THREE.Vector2(0.174, 0.40),
@@ -1784,19 +1799,32 @@
         new THREE.Vector2(0.068, 0.51),
         new THREE.Vector2(0.0, 0.51),
       ];
-      const kurtaGeo = new THREE.LatheGeometry(kurtaProfile, 36);
-      kurtaGeo.scale(1.12, 1.0, 0.84);
-      // Displace kurta vertices subtly for natural cotton drape folds
+      const kurtaGeo = new THREE.LatheGeometry(kurtaProfile, 40);
+      kurtaGeo.scale(1.10, 1.0, 0.84);
+      // Displace kurta vertices so the lower skirt drapes smoothly over the seated lap and hip creases
       const kPos = kurtaGeo.attributes.position;
       for (let i = 0; i < kPos.count; i++) {
-        const kx = kPos.getX(i);
-        const ky = kPos.getY(i);
-        const kz = kPos.getZ(i);
+        let kx = kPos.getX(i);
+        let ky = kPos.getY(i);
+        let kz = kPos.getZ(i);
         const ang = Math.atan2(kz, kx);
-        const hFactor = Math.sin(THREE.MathUtils.clamp((ky - 0.03) / 0.46, 0, 1) * Math.PI);
-        const foldWave = (Math.sin(ang * 7.0 + ky * 18.0) * 0.0032 + Math.cos(ang * 4.0 - ky * 12.0) * 0.0024) * hFactor;
-        kPos.setX(i, kx + Math.cos(ang) * foldWave);
-        kPos.setZ(i, kz + Math.sin(ang) * foldWave);
+        const hFactor = Math.sin(THREE.MathUtils.clamp((ky - 0.035) / 0.46, 0, 1) * Math.PI);
+        const foldWave = (Math.sin(ang * 7.0 + ky * 18.0) * 0.003 + Math.cos(ang * 4.0 - ky * 12.0) * 0.0022) * hFactor;
+        kx += Math.cos(ang) * foldWave;
+        kz += Math.sin(ang) * foldWave;
+
+        // Anatomically seated lower kurta drape: flares forward gently over the upper thighs and creases at the hip flex
+        if (ky < 0.16 && kz > 0.0) {
+          const lapT = THREE.MathUtils.clamp((0.16 - ky) / 0.125, 0, 1);
+          const smoothLap = lapT * lapT * (3 - 2 * lapT);
+          const thighAlign = Math.exp(-Math.pow((Math.abs(kx) - 0.088) / 0.075, 2));
+          const centerDip = Math.exp(-Math.pow(kx / 0.042, 2));
+
+          kz += smoothLap * (0.042 * thighAlign + 0.018 * centerDip);
+          ky += smoothLap * (0.012 * thighAlign - 0.008 * centerDip);
+        }
+
+        kPos.setXYZ(i, kx, ky, kz);
       }
       kurtaGeo.computeVertexNormals();
       const kurtaBody = new THREE.Mesh(kurtaGeo, matKurta);
@@ -1804,14 +1832,27 @@
       kurtaBody.receiveShadow = true;
       torsoGroup.add(kurtaBody);
 
-      // Kurta lower hem trim & side slits
+      // Draped kurta lower hem following the seated lap contour
+      const hemCurvePts = [];
+      const hemSteps = 36;
+      for (let s = 0; s <= hemSteps; s++) {
+        const a = (s / hemSteps) * Math.PI * 2;
+        let hx = Math.cos(a) * 0.175 * 1.10;
+        let hz = Math.sin(a) * 0.175 * 0.84;
+        let hy = 0.046;
+        if (hz > 0.0) {
+          const thighAlign = Math.exp(-Math.pow((Math.abs(hx) - 0.088) / 0.075, 2));
+          const centerDip = Math.exp(-Math.pow(hx / 0.042, 2));
+          hz += 0.042 * thighAlign + 0.018 * centerDip;
+          hy += 0.012 * thighAlign - 0.008 * centerDip;
+        }
+        hemCurvePts.push(new THREE.Vector3(hx, hy, hz));
+      }
+      const kurtaHemCurve = new THREE.CatmullRomCurve3(hemCurvePts, true);
       const kurtaHem = new THREE.Mesh(
-        new THREE.TorusGeometry(0.178, 0.0055, 10, 32),
+        new THREE.TubeGeometry(kurtaHemCurve, 44, 0.0045, 8, true),
         matKurta
       );
-      kurtaHem.scale.set(1.12, 0.84, 1.0);
-      kurtaHem.rotation.x = Math.PI / 2;
-      kurtaHem.position.set(0, 0.042, 0);
       torsoGroup.add(kurtaHem);
 
       // Mandarian/Bandhgala collar with woven edge piping
@@ -1873,26 +1914,27 @@
 
       for (const side of [-1, 1]) {
         const hipGroup = new THREE.Group();
-        hipGroup.position.set(side * 0.094, 0.068, 0.005);
+        hipGroup.position.set(side * 0.088, 0.056, 0.012);
         villagerRoot.add(hipGroup);
 
-        // Continuous organic leg profile (hip -> quadriceps -> sculpted knee joint -> draped dhoti calf -> ankle)
-        // built from a single smooth CatmullRomCurve3 TubeGeometry so hip, thigh, knee, and calf blend with zero seams
-        const hipOrigin = new THREE.Vector3(0, 0.008, -0.025);
-        const midThigh = new THREE.Vector3(side * 0.004, 0.002, 0.115);
+        // Continuous organic leg profile emerging naturally from beneath the seated torso/hip crease
+        // through the thigh, sculpted knee joint, and draped dhoti calf
+        const hipOrigin = new THREE.Vector3(side * -0.012, 0.022, -0.032);
+        const hipFlexPos = new THREE.Vector3(side * -0.004, 0.006, 0.048);
+        const midThigh = new THREE.Vector3(side * 0.003, -0.002, 0.135);
         const kneeJointPos = new THREE.Vector3(side * 0.006, -0.008, 0.232);
         const upperCalfPos = new THREE.Vector3(side * 0.006, -0.105, 0.244);
         const lowerCalfPos = new THREE.Vector3(side * 0.005, -0.268, 0.238);
 
         const dhotiLegCurve = new THREE.CatmullRomCurve3(
-          [hipOrigin, midThigh, kneeJointPos, upperCalfPos, lowerCalfPos],
+          [hipOrigin, hipFlexPos, midThigh, kneeJointPos, upperCalfPos, lowerCalfPos],
           false,
           'centripetal'
         );
 
-        const dLegSegs = 44;
+        const dLegSegs = 48;
         const dLegRadSegs = 24;
-        const dhotiLegGeo = new THREE.TubeGeometry(dhotiLegCurve, dLegSegs, 0.064, dLegRadSegs, false);
+        const dhotiLegGeo = new THREE.TubeGeometry(dhotiLegCurve, dLegSegs, 0.062, dLegRadSegs, false);
         const dlPos = dhotiLegGeo.attributes.position;
         const dlCenter = new THREE.Vector3();
         const dlVert = new THREE.Vector3();
@@ -1903,20 +1945,26 @@
           dhotiLegCurve.getPointAt(t, dlCenter);
           dhotiLegCurve.getTangentAt(t, dlTangent);
 
-          // Natural anatomical taper: full hip/gluteal root (1.32) -> tapered distal thigh (0.94) ->
-          // subtle femoral condyle/patella knee contour (0.98) -> draped dhoti calf (0.86)
+          // Natural anatomical taper: smooth hip socket origin (1.16) -> full upper thigh (1.08) ->
+          // tapered distal thigh (0.94) -> sculpted knee joint (0.97) -> draped dhoti calf (0.84)
           let radScale;
-          if (t < 0.42) {
-            radScale = THREE.MathUtils.lerp(1.34, 0.94, t / 0.42);
-          } else if (t < 0.56) {
-            const kneeCurve = Math.sin(((t - 0.42) / 0.14) * Math.PI) * 0.06;
-            radScale = THREE.MathUtils.lerp(0.94, 0.92, (t - 0.42) / 0.14) + kneeCurve;
+          if (t < 0.16) {
+            radScale = THREE.MathUtils.lerp(1.16, 1.08, t / 0.16);
+          } else if (t < 0.46) {
+            radScale = THREE.MathUtils.lerp(1.08, 0.94, (t - 0.16) / 0.30);
+          } else if (t < 0.58) {
+            const kneeCurve = Math.sin(((t - 0.46) / 0.12) * Math.PI) * 0.055;
+            radScale = THREE.MathUtils.lerp(0.94, 0.92, (t - 0.46) / 0.12) + kneeCurve;
           } else {
-            radScale = THREE.MathUtils.lerp(0.92, 0.82, (t - 0.56) / 0.44);
+            radScale = THREE.MathUtils.lerp(0.92, 0.82, (t - 0.58) / 0.42);
           }
 
+          // Subtle inguinal/hip-flex crease compression where the thigh meets the torso
+          const hipCreaseCompress =
+            t < 0.22 ? 1.0 - Math.sin((t / 0.22) * Math.PI) * 0.10 : 1.0;
+
           // Subtle fabric drape ridges along the dhoti leg wrap
-          const drapeRipple = 1.0 + Math.sin(t * Math.PI * 10.0 + side * 0.8) * 0.022;
+          const drapeRipple = 1.0 + Math.sin(t * Math.PI * 10.0 + side * 0.8) * 0.02;
 
           for (let j = 0; j <= dLegRadSegs; j++) {
             const idx = i * (dLegRadSegs + 1) + j;
@@ -1924,13 +1972,18 @@
 
             // Slightly wider mediolateral thigh/knee width and natural anterior patella shape
             const patellaBoost =
-              t > 0.43 && t < 0.54 && dlVert.z > 0.015
-                ? Math.sin(((t - 0.43) / 0.11) * Math.PI) * 0.008
+              t > 0.46 && t < 0.56 && dlVert.z > 0.015
+                ? Math.sin(((t - 0.46) / 0.10) * Math.PI) * 0.008
                 : 0;
 
-            dlVert.x *= radScale * 1.06 * drapeRipple;
-            dlVert.y *= radScale * 0.94 * drapeRipple;
+            dlVert.x *= radScale * 1.05 * drapeRipple;
+            dlVert.y *= radScale * 0.88 * hipCreaseCompress * drapeRipple;
             dlVert.z = dlVert.z * radScale * drapeRipple + patellaBoost;
+
+            // Flatten underside of seated thigh slightly where it rests on the charpai weave
+            if (t < 0.48 && dlVert.y < -0.042) {
+              dlVert.y = -0.042 + (dlVert.y + 0.042) * 0.35;
+            }
 
             dlVert.add(dlCenter);
             dlPos.setXYZ(idx, dlVert.x, dlVert.y, dlVert.z);
@@ -1942,13 +1995,6 @@
         dhotiLegMesh.castShadow = true;
         dhotiLegMesh.receiveShadow = true;
         hipGroup.add(dhotiLegMesh);
-
-        // Soft hip-to-pelvis dhoti wrap bridge so the upper thigh fuses organically into the seated pelvis
-        const hipBridge = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 16), matDhoti);
-        hipBridge.scale.set(1.05, 0.78, 1.32);
-        hipBridge.position.set(side * -0.006, 0.008, 0.025);
-        hipBridge.castShadow = true;
-        hipGroup.add(hipBridge);
 
         const kneeGroup = new THREE.Group();
         kneeGroup.position.set(side * 0.005, -0.008, 0.238);
@@ -2875,41 +2921,43 @@
         scene.updateMatrixWorld(true);
         const pStart = new THREE.Vector3();
         const pEnd = new THREE.Vector3();
+        const pEndGuide = new THREE.Vector3();
         engineUsbAnchor.getWorldPosition(pStart);
         phoneUsbAnchor.getWorldPosition(pEnd);
+        phoneUsbTangentGuide.getWorldPosition(pEndGuide);
 
-        // Route smoothly in front of the engine, phone stand base, and mat so 100% of the cable stays visible above all surfaces
-        const minClearY = cotHeight + 0.068;
-        const frontZ = Math.max(pStart.z, pEnd.z) + 0.115;
+        // Route smoothly in front of the engine, phone stand base, and mat, then enter the phone USB strain-relief straight along its axis
+        const minClearY = cotHeight + 0.064;
+        const frontZ = Math.max(pStart.z, pEndGuide.z) + 0.095;
 
         const engineOut = new THREE.Vector3(
           pStart.x - 0.055,
-          Math.max(pStart.y + 0.008, minClearY),
-          pStart.z + 0.052
+          Math.max(pStart.y + 0.006, minClearY),
+          pStart.z + 0.048
         );
         const deskLoop1 = new THREE.Vector3(
-          THREE.MathUtils.lerp(pStart.x, pEnd.x, 0.34),
-          minClearY + 0.006,
+          THREE.MathUtils.lerp(pStart.x, pEndGuide.x, 0.36),
+          minClearY + 0.004,
           frontZ
         );
         const deskLoop2 = new THREE.Vector3(
-          THREE.MathUtils.lerp(pStart.x, pEnd.x, 0.68),
-          minClearY + 0.010,
-          frontZ + 0.010
+          THREE.MathUtils.lerp(pStart.x, pEndGuide.x, 0.72),
+          minClearY + 0.006,
+          frontZ
         );
-        const phoneApproach = new THREE.Vector3(
-          pEnd.x + 0.016,
-          Math.max(pEnd.y - 0.018, minClearY + 0.008),
-          pEnd.z + 0.058
+        const phoneLeadIn = new THREE.Vector3(
+          pEndGuide.x,
+          Math.max(pEndGuide.y, minClearY + 0.004),
+          pEndGuide.z + 0.016
         );
 
         activeUsbCurve = new THREE.CatmullRomCurve3(
-          [pStart, engineOut, deskLoop1, deskLoop2, phoneApproach, pEnd],
+          [pStart, engineOut, deskLoop1, deskLoop2, phoneLeadIn, pEndGuide, pEnd],
           false,
           'centripetal',
           0.5
         );
-        const geo = new THREE.TubeGeometry(activeUsbCurve, 64, 0.0058, 12, false);
+        const geo = new THREE.TubeGeometry(activeUsbCurve, 72, 0.0058, 12, false);
         usbWireMesh = new THREE.Mesh(geo, matUsbWire);
         usbWireMesh.castShadow = true;
         usbWireMesh.renderOrder = 2;
