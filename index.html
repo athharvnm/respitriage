@@ -12,6 +12,7 @@
   />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -30,7 +31,9 @@
     };
   </script>
   <style>
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -158,6 +161,104 @@
     .subtitle-enter {
       animation: subtitleFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
+    @keyframes cinemaTitleReveal {
+      0% {
+        opacity: 0;
+        letter-spacing: 0.28em;
+        transform: translateY(14px) scale(0.97);
+        filter: blur(6px);
+      }
+      100% {
+        opacity: 1;
+        letter-spacing: 0.08em;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes cinemaGlowPulse {
+      0%,
+      100% {
+        opacity: 0.48;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.85;
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes logoWaveDraw {
+      0% {
+        stroke-dashoffset: 120;
+      }
+      100% {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .cinema-title-reveal {
+      animation: cinemaTitleReveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .cinema-glow-pulse {
+      animation: cinemaGlowPulse 4.5s ease-in-out infinite;
+    }
+
+    .logo-wave-path {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 0;
+      animation: logoWaveDraw 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes endCurtainFade {
+      0% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes endLineRise {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+        filter: blur(5px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .end-overlay-active {
+      display: flex !important;
+      animation: endCurtainFade 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .end-stagger-1 {
+      opacity: 0;
+      animation: endLineRise 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+    }
+    .end-stagger-2 {
+      opacity: 0;
+      animation: endLineRise 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards;
+    }
+    .end-stagger-3 {
+      opacity: 0;
+      animation: endLineRise 1.05s cubic-bezier(0.16, 1, 0.3, 1) 1.35s forwards;
+    }
+    .end-stagger-4 {
+      opacity: 0;
+      animation: endLineRise 1.05s cubic-bezier(0.16, 1, 0.3, 1) 1.95s forwards;
+    }
+    .end-stagger-5 {
+      opacity: 0;
+      animation: endLineRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) 2.55s forwards;
+    }
   </style>
 </head>
 <body>
@@ -168,31 +269,194 @@
   <div class="letterbox-top"></div>
   <div class="letterbox-bottom"></div>
 
-  <!-- Minimal Start Overlay -->
+  <!-- Movie-Like Intro Title Screen -->
   <div
     id="startOverlay"
-    class="fixed inset-0 z-30 flex items-center justify-center bg-[#040809]/82 backdrop-blur-md transition-opacity duration-500"
+    class="fixed inset-0 z-30 flex items-center justify-center bg-gradient-to-b from-[#010304]/98 via-[#03090a]/95 to-[#010304]/98 backdrop-blur-md transition-all duration-1000 overflow-hidden"
   >
-    <div class="flex flex-col items-center gap-6 px-6 text-center">
-      <div class="flex items-center gap-3.5 bg-white text-[#0a3330] px-6 py-3.5 rounded-2xl shadow-2xl">
-        <svg width="46" height="34" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M10 24C10 14.0589 18.0589 6 28 6C37.9411 6 46 14.0589 46 24" stroke="#0D8A7E" stroke-width="5.5" stroke-linecap="round"/>
-          <path d="M6 27H17L22 15L29 36L35 23H45" stroke="#0D8A7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="46" cy="36" r="5.5" fill="#0D8A7E"/>
+    <!-- Ambient Anamorphic Lens Flares -->
+    <div
+      class="cinema-glow-pulse pointer-events-none absolute w-[540px] h-[540px] rounded-full bg-teal-400/10 blur-[110px]"
+    ></div>
+    <div
+      class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-teal-300/35 to-transparent"
+    ></div>
+
+    <div class="relative z-10 flex flex-col items-center max-w-2xl px-6 text-center">
+      <!-- Creator Billing Kicker -->
+      <p
+        class="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-slate-200 mb-5 leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+      >
+        Being built by
+        <span class="font-extrabold text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.35)]"
+          >Athharv Narayanan Mangalath</span
+        ><br />
+        <span class="text-white font-semibold">Grade 6, National Public School Koramangala, Bangalore</span>
+      </p>
+
+      <!-- Animated RespiTriage Emblem -->
+      <div
+        class="mb-5 p-4 rounded-3xl bg-[#071819]/95 border border-teal-300/45 shadow-[0_0_45px_rgba(20,184,166,0.28)] backdrop-blur-sm"
+      >
+        <svg
+          width="88"
+          height="64"
+          viewBox="0 0 64 48"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M10 24C10 14.0589 18.0589 6 28 6C37.9411 6 46 14.0589 46 24"
+            stroke="#5EEAD4"
+            stroke-width="5.2"
+            stroke-linecap="round"
+          />
+          <path
+            class="logo-wave-path"
+            d="M6 27H17L22 15L29 36L35 23H45"
+            stroke="#FFFFFF"
+            stroke-width="5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="46" cy="36" r="5.6" fill="#FBBF24" />
         </svg>
-        <span class="font-extrabold tracking-tight text-2xl sm:text-3xl text-[#0a3330]">
-          Respi<span class="text-[#0D8A7E]">Triage</span>
-        </span>
       </div>
 
+      <!-- Theatrical Title Card -->
+      <h1
+        class="cinema-title-reveal font-extrabold text-4xl sm:text-6xl md:text-7xl text-white uppercase tracking-[0.08em] drop-shadow-[0_6px_28px_rgba(0,0,0,1)]"
+      >
+        Respi<span class="text-[#5EEAD4]">Triage</span>
+      </h1>
+
+      <!-- Decorative Divider -->
+      <div class="flex items-center gap-3 my-4 w-full max-w-xs">
+        <div class="h-[1.5px] flex-1 bg-gradient-to-r from-transparent to-teal-300/70"></div>
+        <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+        <div class="h-[1.5px] flex-1 bg-gradient-to-l from-transparent to-teal-300/70"></div>
+      </div>
+
+      <!-- Tagline -->
+      <p class="text-sm sm:text-base md:text-lg text-white font-medium tracking-wide max-w-lg mb-8 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+        Acoustic Tracheal Sensing &amp; Pulse Oximetry for Rural Primary Care
+      </p>
+
+      <!-- Theatrical Start Button -->
       <button
         id="startPlayBtn"
         type="button"
-        class="group px-8 py-4 rounded-full bg-[#0D8A7E] hover:bg-[#14b8a6] text-white font-bold text-base sm:text-lg shadow-[0_12px_36px_rgba(13,138,126,0.45)] active:scale-95 transition flex items-center gap-3"
+        class="group relative px-9 py-4 rounded-full bg-gradient-to-r from-[#0D8A7E] to-[#14B8A6] hover:from-[#14B8A6] hover:to-[#5EEAD4] text-white font-bold text-sm sm:text-base uppercase tracking-[0.2em] shadow-[0_14px_44px_rgba(13,138,126,0.55)] active:scale-95 transition-all flex items-center gap-3.5"
       >
-        <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm group-hover:scale-110 transition">▶</span>
-        <span>Play Film</span>
+        <span
+          class="w-8 h-8 rounded-full bg-black/30 flex items-center justify-center text-xs group-hover:scale-110 transition"
+          >▶</span
+        >
+        <span>Watch Film</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Movie-Like End Credits Screen -->
+  <div
+    id="endOverlay"
+    style="display: none; background-color: #000000;"
+    class="fixed inset-0 z-30 items-center justify-center bg-black overflow-hidden"
+  >
+    <!-- Deep Pitch-Black Cinema Curtain Vignette -->
+    <div
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(7,24,25,0.45)_0%,rgba(0,0,0,0.98)_72%,#000000_100%)]"
+    ></div>
+    <!-- Ambient Anamorphic Lens Glow -->
+    <div
+      class="cinema-glow-pulse pointer-events-none absolute w-[580px] h-[580px] rounded-full bg-teal-500/10 blur-[130px]"
+    ></div>
+    <div
+      class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-teal-300/35 to-transparent"
+    ></div>
+
+    <div class="relative z-10 flex flex-col items-center max-w-3xl px-6 text-center">
+      <!-- RespiTriage Emblem & Title Lockup -->
+      <div class="end-stagger-1 flex flex-col items-center">
+        <div
+          class="mb-4 p-3.5 rounded-3xl bg-[#071819] border border-teal-300/55 shadow-[0_0_45px_rgba(20,184,166,0.3)]"
+        >
+          <svg
+            width="80"
+            height="58"
+            viewBox="0 0 64 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M10 24C10 14.0589 18.0589 6 28 6C37.9411 6 46 14.0589 46 24"
+              stroke="#5EEAD4"
+              stroke-width="5.2"
+              stroke-linecap="round"
+            />
+            <path
+              class="logo-wave-path"
+              d="M6 27H17L22 15L29 36L35 23H45"
+              stroke="#FFFFFF"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="46" cy="36" r="5.6" fill="#FBBF24" />
+          </svg>
+        </div>
+
+        <h2
+          class="font-extrabold text-4xl sm:text-6xl md:text-7xl text-white uppercase tracking-[0.09em] drop-shadow-[0_6px_28px_rgba(0,0,0,1)]"
+        >
+          Respi<span class="text-[#5EEAD4]">Triage</span>
+        </h2>
+
+        <div class="flex items-center gap-3 my-4 w-full max-w-xs">
+          <div class="h-[1.5px] flex-1 bg-gradient-to-r from-transparent to-teal-300/70"></div>
+          <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+          <div class="h-[1.5px] flex-1 bg-gradient-to-l from-transparent to-teal-300/70"></div>
+        </div>
+      </div>
+
+      <!-- Cinematic Tagline 1 -->
+      <p
+        class="end-stagger-2 font-mono text-xs sm:text-sm md:text-base font-bold uppercase tracking-[0.14em] text-[#5EEAD4] max-w-2xl mb-4 leading-relaxed"
+      >
+        Acoustic Tracheal Sensing &amp; Pulse Oximetry for Rural Primary Care
+      </p>
+
+      <!-- Cinematic Tagline 2 -->
+      <p
+        class="end-stagger-3 text-base sm:text-xl md:text-2xl font-bold text-white max-w-2xl mb-7 leading-snug"
+      >
+        RespiTriage: affordable, offline respiratory triage empowering frontline care across every village.
+      </p>
+
+      <!-- Creator Credit -->
+      <p
+        class="end-stagger-4 font-mono text-xs sm:text-sm uppercase tracking-[0.14em] text-slate-100 mb-8 leading-relaxed"
+      >
+        Being built by
+        <span class="font-extrabold text-amber-300"
+          >Athharv Narayanan Mangalath</span
+        ><br />
+        <span class="text-white font-semibold">Grade 6, National Public School Koramangala, Bangalore</span>
+      </p>
+
+      <!-- Replay Action -->
+      <div class="end-stagger-5">
+        <button
+          id="replayFilmBtn"
+          type="button"
+          class="group px-8 py-3.5 rounded-full bg-[#0D8A7E] hover:bg-[#14B8A6] border border-teal-200/40 text-white font-bold text-xs sm:text-sm uppercase tracking-[0.2em] shadow-[0_12px_36px_rgba(13,138,126,0.45)] active:scale-95 transition-all flex items-center gap-3"
+        >
+          <span class="text-sm group-hover:-rotate-45 transition-transform">↻</span>
+          <span>Replay Film</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -205,7 +469,7 @@
         id="movieSubtitle"
         class="cinema-subtitle subtitle-enter inline-block px-4 py-2 rounded-xl bg-black/58 backdrop-blur-sm text-sm sm:text-lg md:text-xl font-medium text-slate-50 leading-snug"
       >
-        Across rural India’s six lakh villages, families live forty to eighty kilometers from chest X-rays or molecular tests.
+        Meet RespiTriage—an affordable, offline respiratory screening system built for frontline health workers in rural communities.
       </p>
     </div>
   </div>
@@ -226,7 +490,7 @@
       </button>
 
       <span id="timeReadout" class="font-mono text-[11px] sm:text-xs text-slate-300 shrink-0">
-        00:00 / 01:02
+        00:00 / 01:00
       </span>
 
       <div id="scrubberTrack" class="scrubber-track flex-1" role="slider" aria-label="Video Timeline Scrubber" tabindex="0">
@@ -265,6 +529,8 @@
       const canvas = document.getElementById('gl');
       const startOverlay = document.getElementById('startOverlay');
       const startPlayBtn = document.getElementById('startPlayBtn');
+      const endOverlay = document.getElementById('endOverlay');
+      const replayFilmBtn = document.getElementById('replayFilmBtn');
       const movieSubtitle = document.getElementById('movieSubtitle');
       const playPauseBtn = document.getElementById('playPauseBtn');
       const playPauseIcon = document.getElementById('playPauseIcon');
@@ -276,7 +542,70 @@
       const fullscreenBtn = document.getElementById('fullscreenBtn');
 
       let isPlaying = false;
+      let hasEnded = false;
       let idleTimer = null;
+
+      /**
+       * Dismisses the start/end overlays and begins documentary playback.
+       */
+      function startFilm() {
+        ensureWebAudio();
+        hideEndScreen();
+        if (!hasStartedOnce) {
+          hasStartedOnce = true;
+          startOverlay.style.opacity = '0';
+          setTimeout(() => {
+            startOverlay.style.display = 'none';
+          }, 500);
+        }
+        isPlaying = true;
+        playPauseIcon.textContent = '❚❚';
+        wakeVideoControls();
+        applyBeat(currentBeatIdx, true);
+      }
+
+      /**
+       * Reveals the theatrical end screen with staggered RespiTriage branding and taglines.
+       */
+      function showEndScreen() {
+        if (hasEnded) return;
+        hasEnded = true;
+        isPlaying = false;
+        playPauseIcon.textContent = '↻';
+        document.body.classList.remove('controls-idle');
+        playSubtleChime(523.25, 0.36, 0.04);
+
+        if (endOverlay) {
+          endOverlay.classList.remove('end-overlay-active');
+          void endOverlay.offsetWidth;
+          endOverlay.classList.add('end-overlay-active');
+        }
+      }
+
+      /**
+       * Hides the theatrical end screen when replaying or seeking.
+       */
+      function hideEndScreen() {
+        hasEnded = false;
+        if (endOverlay) {
+          endOverlay.classList.remove('end-overlay-active');
+          endOverlay.style.display = 'none';
+        }
+      }
+
+      /**
+       * Rewinds to the opening frame and restarts the documentary from Beat 1.
+       */
+      function replayFilm() {
+        hideEndScreen();
+        currentBeatIdx = 0;
+        beatElapsed = 0;
+        startFilm();
+      }
+
+      /**
+       * Wakes up the bottom transport HUD and resets the auto-hide idle timer.
+       */
       function wakeVideoControls() {
         document.body.classList.remove('controls-idle');
         clearTimeout(idleTimer);
@@ -286,83 +615,120 @@
           }, 2800);
         }
       }
+
       window.addEventListener('mousemove', wakeVideoControls);
       window.addEventListener('touchstart', wakeVideoControls, { passive: true });
 
       // ---------------------------------------------------------------------
-      // 2. DOCUMENTARY FILM BEATS
+      // 2. DOCUMENTARY FILM BEATS (60 SECONDS TOTAL • CINEMATIC BLOCKING)
       // ---------------------------------------------------------------------
       const BEATS = [
         {
           id: 1,
-          duration: 8.5,
-          subtitle: 'Across rural India’s six lakh villages, families live forty to eighty kilometers from chest X-rays or molecular tests.',
-          vo: 'Across rural India’s six lakh villages, families live forty to eighty kilometers from chest X-rays or molecular tests.',
-          camPos: [0.58, 1.36, 2.52],
-          camTarget: [-0.08, 0.88, 0.78],
+          duration: 6.0,
+          subtitle: 'Meet RespiTriage—an affordable, offline respiratory screening system built for frontline health workers in rural communities.',
+          vo: 'Meet RespiTriage—an affordable, offline respiratory screening system built for frontline health workers in rural communities.',
+          camPos: [0.54, 1.38, 2.58],
+          camEndPos: [0.34, 1.31, 2.26],
+          camTarget: [-0.20, 0.85, 0.78],
+          camEndTarget: [-0.14, 0.87, 0.78],
+          fov: 36,
           action: 'idle',
         },
         {
           id: 2,
-          duration: 8.0,
-          subtitle: 'An elderly villager wears a sleek piezo neckpiece sensor that captures tracheal vibrations without room noise.',
-          vo: 'An elderly villager wears a sleek piezo neckpiece sensor that captures tracheal vibrations without room noise.',
-          camPos: [0.34, 1.33, 1.66],
-          camTarget: [0.06, 1.09, 0.82],
-          action: 'cough',
+          duration: 7.5,
+          subtitle: 'Across many of rural India’s six lakh villages, access to specialized diagnostic tools like chest X-rays or molecular tests still varies widely, often requiring a forty to eighty kilometer trip.',
+          vo: 'Across many of rural India’s six lakh villages, access to specialized diagnostic tools like chest X-rays or molecular tests still varies widely, often requiring a forty to eighty kilometer trip.',
+          camPos: [-0.42, 1.44, 2.48],
+          camEndPos: [0.22, 1.36, 2.34],
+          camTarget: [-0.08, 0.88, 0.78],
+          camEndTarget: [0.02, 0.92, 0.80],
+          fov: 37,
+          action: 'idle',
         },
         {
           id: 3,
-          duration: 7.5,
-          subtitle: 'He coughs twice and holds a steady vowel—"Aaaah"—while the shielded lead streams clean vibration signals into the RespiTriage engine.',
-          vo: 'He coughs twice and holds a steady vowel, Aaaah, while the shielded lead streams clean vibration signals into the RespiTriage engine.',
-          camPos: [-0.26, 1.24, 1.58],
-          camTarget: [-0.14, 0.86, 0.84],
-          action: 'vowel',
+          duration: 7.0,
+          subtitle: 'In this patient demo, an elderly villager wears a sleek piezo neckpiece sensor that captures tracheal vibrations without room noise.',
+          vo: 'In this patient demo, an elderly villager wears a sleek peetzo neckpiece sensor that captures tracheal vibrations without room noise.',
+          camPos: [0.38, 1.34, 1.68],
+          camEndPos: [0.16, 1.29, 1.44],
+          camTarget: [0.08, 1.08, 0.84],
+          camEndTarget: [0.08, 1.07, 0.87],
+          fov: 31,
+          action: 'cough',
         },
         {
           id: 4,
-          duration: 8.0,
-          subtitle: 'On his right index finger, a pulse oximeter tracks blood oxygen at 89% and pulse at 104 BPM—wired directly into the RespiTriage module.',
-          vo: 'On his right index finger, a pulse oximeter tracks blood oxygen at 89 percent and pulse at 104 beats per minute, wired directly into the RespiTriage module.',
-          camPos: [-0.36, 1.04, 1.36],
-          camTarget: [-0.18, 0.73, 0.92],
-          action: 'oximeter',
+          duration: 6.5,
+          subtitle: 'He coughs twice and holds a steady vowel, Aaaah, while the cable streams clean vibration signals into the RespiTriage engine.',
+          vo: 'He coughs twice and holds a steady vowel, Aaaah, while the cable streams clean vibration signals into the RespiTriage engine.',
+          camPos: [-0.24, 1.26, 1.62],
+          camEndPos: [-0.34, 1.12, 1.46],
+          camTarget: [-0.08, 0.96, 0.84],
+          camEndTarget: [-0.18, 0.82, 0.84],
+          fov: 32,
+          action: 'vowel',
         },
         {
           id: 5,
-          duration: 8.0,
-          subtitle: 'Inside the branded RespiTriage ESP32-S3 engine, dual sensor streams synchronize and travel directly to the smartphone.',
-          vo: 'Inside the branded RespiTriage ESP32 S3 engine, dual sensor streams synchronize and travel directly to the smartphone.',
-          camPos: [-0.52, 0.98, 1.34],
-          camTarget: [-0.39, 0.64, 0.82],
-          action: 'engine',
+          duration: 7.0,
+          subtitle: 'On his right index finger, a pulse oximeter tracks blood oxygen at 89 percent and pulse at 104 beats per minute, wired directly into the RespiTriage module.',
+          vo: 'On his right index finger, a pulse oximeter tracks blood oxygen at 89 percent and pulse at 104 beats per minute, wired directly into the RespiTriage module.',
+          camPos: [-0.14, 0.84, 1.26],
+          camEndPos: [-0.08, 0.78, 1.12],
+          camTarget: [-0.10, 0.72, 1.02],
+          camEndTarget: [-0.10, 0.72, 1.02],
+          fov: 25,
+          action: 'oximeter',
         },
         {
           id: 6,
-          duration: 8.0,
-          subtitle: 'One swipe on the RespiTriage app runs offline LiteRT edge AI—analyzing acoustic and oxygen biomarkers with no internet required.',
-          vo: 'One swipe on the RespiTriage app runs offline LiteRT edge AI, analyzing acoustic and oxygen biomarkers with no internet required.',
-          camPos: [-0.71, 0.95, 1.26],
-          camTarget: [-0.66, 0.69, 0.77],
-          action: 'swipe',
+          duration: 6.5,
+          subtitle: 'Inside the RespiTriage ESP32 S3 engine, dual sensor streams synchronize and travel directly to the smartphone.',
+          vo: 'Inside the RespiTriage ESP32 S3 engine, dual sensor streams synchronize and travel directly to the smartphone.',
+          camPos: [-0.46, 0.96, 1.26],
+          camEndPos: [-0.56, 0.91, 1.16],
+          camTarget: [-0.38, 0.63, 0.78],
+          camEndTarget: [-0.44, 0.64, 0.76],
+          fov: 29,
+          action: 'engine',
         },
         {
           id: 7,
-          duration: 7.5,
-          subtitle: 'Low SpO₂ at 89% and abnormal vibration trigger an immediate Red Hospital Referral—getting urgent care in time.',
-          vo: 'Low SpO2 at 89 percent and abnormal vibration trigger an immediate Red Hospital Referral, getting urgent care in time.',
-          camPos: [-0.65, 0.93, 1.22],
-          camTarget: [-0.66, 0.69, 0.77],
-          action: 'result',
+          duration: 7.0,
+          subtitle: 'One swipe on the RespiTriage app runs offline on Google\'s Edge AI system, LiteRT, analyzing acoustic and oxygen biomarkers with no internet required.',
+          vo: 'One swipe on the RespiTriage app runs offline on Google\'s Edge AI system, LiteRT, analyzing acoustic and oxygen biomarkers with no internet required.',
+          camPos: [-0.66, 0.94, 1.18],
+          camEndPos: [-0.62, 0.91, 1.09],
+          camTarget: [-0.67, 0.69, 0.74],
+          camEndTarget: [-0.67, 0.69, 0.74],
+          fov: 27,
+          action: 'swipe',
         },
         {
           id: 8,
-          duration: 6.5,
+          duration: 7.0,
+          subtitle: 'The diagnosis shows low SpO2 at 89 percent and abnormal vibration, triggering an immediate Red Hospital Referral and getting urgent care in time.',
+          vo: 'The diagnosis shows low SpO2 at 89 percent and abnormal vibration, triggering an immediate Red Hospital Referral and getting urgent care in time.',
+          camPos: [-0.62, 0.91, 1.10],
+          camEndPos: [-0.54, 0.96, 1.24],
+          camTarget: [-0.67, 0.69, 0.74],
+          camEndTarget: [-0.48, 0.74, 0.76],
+          fov: 28,
+          action: 'result',
+        },
+        {
+          id: 9,
+          duration: 5.5,
           subtitle: 'RespiTriage: affordable, offline respiratory triage empowering frontline care across every village.',
           vo: 'RespiTriage: affordable, offline respiratory triage empowering frontline care across every village.',
-          camPos: [0.38, 1.34, 2.38],
-          camTarget: [-0.16, 0.85, 0.78],
+          camPos: [0.32, 1.32, 2.24],
+          camEndPos: [0.48, 1.40, 2.64],
+          camTarget: [-0.14, 0.86, 0.78],
+          camEndTarget: [-0.18, 0.84, 0.78],
+          fov: 35,
           action: 'outro',
         },
       ];
@@ -370,15 +736,20 @@
       const TOTAL_FILM_SECONDS = BEATS.reduce((sum, b) => sum + b.duration, 0);
 
       // ---------------------------------------------------------------------
-      // 3. GEMINI TTS VOICEOVER + WEB AUDIO CUES
+      // 3. CONSISTENT NEUTRAL-ACCENT FEMALE VOICEOVER + WEB AUDIO CUES
       // ---------------------------------------------------------------------
       let audioMuted = false;
       let audioCtx = null;
       let activeVoAudio = null;
       let isVoSpeaking = false;
+      let voSessionToken = 0;
+      let lockedFallbackVoice = null;
       const ttsUrlCache = new Map();
       const ttsPending = new Map();
 
+      /**
+       * Lazily creates and resumes the Web Audio API context.
+       */
       function ensureWebAudio() {
         try {
           if (!audioCtx) {
@@ -391,6 +762,9 @@
         } catch (_) {}
       }
 
+      /**
+       * Plays a gentle sine-wave cue for beat transitions and triage alerts.
+       */
       function playSubtleChime(freq = 440, dur = 0.16, gainPeak = 0.038) {
         if (audioMuted) return;
         ensureWebAudio();
@@ -411,6 +785,9 @@
         } catch (_) {}
       }
 
+      /**
+       * Converts a base64 string into an ArrayBuffer.
+       */
       function base64ToArrayBuffer(base64) {
         const bin = atob(base64);
         const bytes = new Uint8Array(bin.length);
@@ -418,6 +795,9 @@
         return bytes.buffer;
       }
 
+      /**
+       * Wraps raw 16-bit PCM audio samples inside a RIFF WAVE Blob.
+       */
       function pcmToWavBlob(pcm16, sampleRate) {
         const numChannels = 1;
         const byteRate = sampleRate * numChannels * 2;
@@ -449,6 +829,51 @@
         return new Blob([buffer], { type: 'audio/wav' });
       }
 
+      /**
+       * Selects and locks a single neutral-accent female English voice for the entire session.
+       */
+      function getConsistentFemaleVoice() {
+        if (lockedFallbackVoice) return lockedFallbackVoice;
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+
+        const femaleNeutralPatterns = [
+          /Samantha/i,
+          /Ava/i,
+          /Allison/i,
+          /Jenny/i,
+          /Aria/i,
+          /Zira/i,
+          /Google US English/i,
+          /Microsoft Zira/i,
+          /female|woman/i,
+        ];
+
+        for (const pat of femaleNeutralPatterns) {
+          const match = voices.find((v) => /en-US|en/i.test(v.lang) && pat.test(v.name));
+          if (match) {
+            lockedFallbackVoice = match;
+            return lockedFallbackVoice;
+          }
+        }
+
+        lockedFallbackVoice =
+          voices.find((v) => /en-US/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          voices[0];
+        return lockedFallbackVoice;
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          getConsistentFemaleVoice();
+        };
+      }
+
+      /**
+       * Requests Gemini TTS audio using a consistent neutral-accent female narrator (Aoede).
+       */
       async function fetchGeminiTtsUrl(beatIndex) {
         if (ttsUrlCache.has(beatIndex)) return ttsUrlCache.get(beatIndex);
         if (ttsPending.has(beatIndex)) return ttsPending.get(beatIndex);
@@ -464,7 +889,7 @@
               {
                 parts: [
                   {
-                    text: `Narrate calmly, warmly, and clearly like a documentary film narrator: ${beat.vo}`,
+                    text: `Speak as the exact same female documentary narrator in a clear, warm, neutral-accent English voice with steady pacing: ${beat.vo}`,
                   },
                 ],
               },
@@ -473,7 +898,7 @@
               responseModalities: ['AUDIO'],
               speechConfig: {
                 voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName: 'Charon' },
+                  prebuiltVoiceConfig: { voiceName: 'Aoede' },
                 },
               },
             },
@@ -502,7 +927,7 @@
                 return url;
               }
             } catch (_) {
-              await new Promise((r) => setTimeout(r, 450 * (attempt + 1)));
+              await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
             }
           }
           return null;
@@ -514,6 +939,9 @@
         return result;
       }
 
+      /**
+       * Stops any active audio element or speechSynthesis narration.
+       */
       function stopCurrentVo() {
         isVoSpeaking = false;
         if (activeVoAudio) {
@@ -528,6 +956,9 @@
         } catch (_) {}
       }
 
+      /**
+       * Speaks with the locked neutral-accent female English voice when Gemini TTS is unavailable.
+       */
       function speakWithBrowserFallback(text, token) {
         if (audioMuted || !('speechSynthesis' in window)) {
           isVoSpeaking = false;
@@ -536,14 +967,13 @@
         try {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
-          utter.rate = 0.96;
-          utter.pitch = 1.0;
-          const voices = window.speechSynthesis.getVoices();
-          const preferred =
-            voices.find((v) => /en-IN/i.test(v.lang)) ||
-            voices.find((v) => /en-GB|en-US/i.test(v.lang));
-          if (preferred) utter.voice = preferred;
+          utter.lang = 'en-US';
+          utter.rate = 1.03;
+          utter.pitch = 1.08;
+          const consistentVoice = getConsistentFemaleVoice();
+          if (consistentVoice) utter.voice = consistentVoice;
 
+          isVoSpeaking = true;
           utter.onstart = () => {
             if (token === voSessionToken) isVoSpeaking = true;
           };
@@ -555,67 +985,48 @@
           };
           window.speechSynthesis.speak(utter);
           setTimeout(() => {
-            if (token === voSessionToken && !window.speechSynthesis.speaking) {
+            if (token === voSessionToken && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
               isVoSpeaking = false;
             }
-          }, 900);
+          }, 1200);
         } catch (_) {
           isVoSpeaking = false;
         }
       }
 
-      let voSessionToken = 0;
+      /**
+       * Plays narration for the specified beat and prefetches upcoming beats.
+       */
       async function playBeatNarration(beatIndex) {
         voSessionToken++;
         const myToken = voSessionToken;
         stopCurrentVo();
 
-        if (beatIndex + 1 < BEATS.length) {
-          fetchGeminiTtsUrl(beatIndex + 1);
-        }
+        if (beatIndex + 1 < BEATS.length) fetchGeminiTtsUrl(beatIndex + 1);
+        if (beatIndex + 2 < BEATS.length) fetchGeminiTtsUrl(beatIndex + 2);
 
         if (audioMuted) return;
         const beat = BEATS[beatIndex];
         if (!beat) return;
 
-        if (ttsUrlCache.has(beatIndex)) {
-          const url = ttsUrlCache.get(beatIndex);
-          const audio = new Audio(url);
-          activeVoAudio = audio;
-          isVoSpeaking = true;
-          audio.onended = () => {
-            if (myToken === voSessionToken) isVoSpeaking = false;
-          };
-          audio.onerror = () => {
-            if (myToken === voSessionToken) isVoSpeaking = false;
-          };
-          audio.play().catch(() => {
-            if (myToken === voSessionToken) speakWithBrowserFallback(beat.vo, myToken);
-          });
-          return;
-        }
+        isVoSpeaking = true;
 
-        let fellBack = false;
-        const fallbackTimer = setTimeout(() => {
-          if (myToken === voSessionToken && !ttsUrlCache.has(beatIndex)) {
-            fellBack = true;
-            speakWithBrowserFallback(beat.vo, myToken);
-          }
-        }, 850);
+        const url = ttsUrlCache.has(beatIndex)
+          ? ttsUrlCache.get(beatIndex)
+          : await fetchGeminiTtsUrl(beatIndex);
 
-        const url = await fetchGeminiTtsUrl(beatIndex);
-        clearTimeout(fallbackTimer);
-        if (myToken !== voSessionToken || fellBack) return;
+        if (myToken !== voSessionToken) return;
 
         if (url) {
           const audio = new Audio(url);
+          audio.playbackRate = 1.04;
           activeVoAudio = audio;
           isVoSpeaking = true;
           audio.onended = () => {
             if (myToken === voSessionToken) isVoSpeaking = false;
           };
           audio.onerror = () => {
-            if (myToken === voSessionToken) isVoSpeaking = false;
+            if (myToken === voSessionToken) speakWithBrowserFallback(beat.vo, myToken);
           };
           audio.play().catch(() => {
             if (myToken === voSessionToken) speakWithBrowserFallback(beat.vo, myToken);
@@ -626,10 +1037,15 @@
       }
 
       fetchGeminiTtsUrl(0);
+      fetchGeminiTtsUrl(1);
+      fetchGeminiTtsUrl(2);
 
       // ---------------------------------------------------------------------
       // 4. PROCEDURAL PBR TEXTURES
       // ---------------------------------------------------------------------
+      /**
+       * Creates a repeating CanvasTexture from a 2D drawing callback.
+       */
       function makeNoiseCanvas(size, drawFn) {
         const c = document.createElement('canvas');
         c.width = size;
@@ -645,61 +1061,155 @@
       const fabricBumpTex = makeNoiseCanvas(256, (ctx, s) => {
         ctx.fillStyle = '#808080';
         ctx.fillRect(0, 0, s, s);
-        // Fine cotton/linen cross-weave threads
-        for (let y = 0; y < s; y += 3) {
-          ctx.fillStyle = y % 6 === 0 ? '#969696' : '#686868';
-          ctx.fillRect(0, y, s, 1.5);
+        for (let y = 0; y < s; y += 2) {
+          ctx.fillStyle = y % 4 === 0 ? '#9C9C9C' : '#646464';
+          ctx.fillRect(0, y, s, 1);
         }
-        for (let x = 0; x < s; x += 3) {
-          ctx.fillStyle = x % 6 === 0 ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)';
-          ctx.fillRect(x, 0, 1.5, s);
+        for (let x = 0; x < s; x += 2) {
+          ctx.fillStyle = x % 4 === 0 ? 'rgba(255,255,255,0.24)' : 'rgba(0,0,0,0.24)';
+          ctx.fillRect(x, 0, 1, s);
         }
-        // Subtle organic fabric crease & slub variations
-        for (let i = 0; i < 140; i++) {
+        // Fine cotton slub fibers and twist variation
+        for (let i = 0; i < 620; i++) {
           const rx = Math.random() * s;
           const ry = Math.random() * s;
-          ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.11)';
-          ctx.lineWidth = 1 + Math.random() * 1.5;
+          const horizontal = Math.random() > 0.35;
+          ctx.strokeStyle = Math.random() > 0.48 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.18)';
+          ctx.lineWidth = 0.7 + Math.random() * 1.1;
           ctx.beginPath();
-          ctx.moveTo(rx, ry);
-          ctx.quadraticCurveTo(rx + 18, ry + (Math.random() - 0.5) * 14, rx + 36, ry + (Math.random() - 0.5) * 18);
+          if (horizontal) {
+            const len = 8 + Math.random() * 22;
+            ctx.moveTo(rx, ry);
+            ctx.quadraticCurveTo(rx + len * 0.5, ry + (Math.random() - 0.5) * 2.2, rx + len, ry);
+          } else {
+            const len = 6 + Math.random() * 16;
+            ctx.moveTo(rx, ry);
+            ctx.quadraticCurveTo(rx + (Math.random() - 0.5) * 2.2, ry + len * 0.5, rx, ry + len);
+          }
           ctx.stroke();
         }
       });
-      fabricBumpTex.repeat.set(12, 12);
+      fabricBumpTex.repeat.set(22, 22);
+
+      const cottonRoughnessTex = makeNoiseCanvas(256, (ctx, s) => {
+        ctx.fillStyle = '#D4D4D4';
+        ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 2) {
+          ctx.fillStyle = y % 4 === 0 ? 'rgba(235,235,235,0.25)' : 'rgba(175,175,175,0.25)';
+          ctx.fillRect(0, y, s, 1);
+        }
+        for (let i = 0; i < 1800; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const r = 0.6 + Math.random() * 1.8;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(120,120,120,0.14)';
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      cottonRoughnessTex.repeat.set(20, 20);
 
       const kurtaColorTex = makeNoiseCanvas(512, (ctx, s) => {
-        ctx.fillStyle = '#EDE7DC';
+        ctx.fillStyle = '#EAE3D5';
         ctx.fillRect(0, 0, s, s);
-        // Woven khadi cotton grain and warm natural thread flecks
         for (let y = 0; y < s; y += 2) {
-          ctx.fillStyle = y % 4 === 0 ? 'rgba(255,252,245,0.28)' : 'rgba(186,172,150,0.16)';
+          ctx.fillStyle = y % 4 === 0 ? 'rgba(255,252,246,0.34)' : 'rgba(178,163,139,0.22)';
           ctx.fillRect(0, y, s, 1);
         }
         for (let x = 0; x < s; x += 2) {
-          ctx.fillStyle = x % 4 === 0 ? 'rgba(255,250,240,0.22)' : 'rgba(176,162,140,0.14)';
+          ctx.fillStyle = x % 4 === 0 ? 'rgba(255,250,242,0.28)' : 'rgba(168,153,130,0.20)';
           ctx.fillRect(x, 0, 1, s);
         }
-        for (let i = 0; i < 900; i++) {
-          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(155,136,110,0.16)' : 'rgba(255,255,255,0.24)';
-          ctx.fillRect(Math.random() * s, Math.random() * s, 2 + Math.random() * 5, 1.2);
+        // Handloom cotton slubs and subtle natural lint specks
+        for (let i = 0; i < 1600; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const w = 3 + Math.random() * 9;
+          ctx.fillStyle = Math.random() > 0.45 ? 'rgba(145,126,98,0.18)' : 'rgba(255,255,255,0.32)';
+          ctx.fillRect(x, y, w, 1.3);
         }
       });
-      kurtaColorTex.repeat.set(6, 6);
+      kurtaColorTex.repeat.set(14, 14);
 
       const dhotiColorTex = makeNoiseCanvas(512, (ctx, s) => {
-        ctx.fillStyle = '#F7F3EA';
+        ctx.fillStyle = '#F5F0E6';
         ctx.fillRect(0, 0, s, s);
         for (let y = 0; y < s; y += 2) {
-          ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.34)' : 'rgba(195,184,166,0.14)';
+          ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.40)' : 'rgba(188,176,156,0.18)';
           ctx.fillRect(0, y, s, 1);
         }
         for (let x = 0; x < s; x += 2) {
-          ctx.fillStyle = x % 4 === 0 ? 'rgba(255,255,255,0.25)' : 'rgba(185,174,156,0.12)';
+          ctx.fillStyle = x % 4 === 0 ? 'rgba(255,255,255,0.32)' : 'rgba(178,166,146,0.16)';
           ctx.fillRect(x, 0, 1, s);
         }
+        for (let i = 0; i < 1200; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const w = 2.5 + Math.random() * 7;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(165,152,132,0.14)';
+          ctx.fillRect(x, y, w, 1.2);
+        }
       });
-      dhotiColorTex.repeat.set(7, 7);
+      dhotiColorTex.repeat.set(16, 16);
+
+      const skinColorTex = makeNoiseCanvas(512, (ctx, s) => {
+        ctx.fillStyle = '#74462B';
+        ctx.fillRect(0, 0, s, s);
+
+        for (let i = 0; i < 480; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const r = 6 + Math.random() * 24;
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+          if (Math.random() > 0.45) {
+            grad.addColorStop(0, 'rgba(136, 86, 54, 0.14)');
+            grad.addColorStop(1, 'rgba(136, 86, 54, 0)');
+          } else {
+            grad.addColorStop(0, 'rgba(72, 38, 20, 0.14)');
+            grad.addColorStop(1, 'rgba(72, 38, 20, 0)');
+          }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < 5500; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const r = 0.5 + Math.random() * 1.1;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(56, 28, 14, 0.18)' : 'rgba(154, 102, 68, 0.12)';
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = 'rgba(54, 28, 14, 0.15)';
+        ctx.lineWidth = 0.85;
+        for (let y = 10; y < s; y += 16) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.bezierCurveTo(s * 0.3, y + 4, s * 0.7, y - 4, s, y);
+          ctx.stroke();
+        }
+      });
+      skinColorTex.repeat.set(3, 3);
+
+      const skinRoughnessTex = makeNoiseCanvas(256, (ctx, s) => {
+        ctx.fillStyle = '#9E9E9E';
+        ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 3200; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const r = 0.8 + Math.random() * 2.4;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(220,220,220,0.16)' : 'rgba(95,95,95,0.16)';
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      skinRoughnessTex.repeat.set(4, 4);
 
       const skinBumpTex = makeNoiseCanvas(256, (ctx, s) => {
         ctx.fillStyle = '#808080';
@@ -708,12 +1218,12 @@
           const x = Math.random() * s;
           const y = Math.random() * s;
           const r = 0.6 + Math.random() * 1.4;
-          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.16)';
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.14)';
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.strokeStyle = 'rgba(40,40,40,0.16)';
+        ctx.strokeStyle = 'rgba(40,40,40,0.14)';
         ctx.lineWidth = 1;
         for (let y = 8; y < s; y += 14) {
           ctx.beginPath();
@@ -877,26 +1387,37 @@
         roughness: 0.85,
       });
       const matSkin = new THREE.MeshStandardMaterial({
-        color: '#6E4228',
+        map: skinColorTex,
+        roughnessMap: skinRoughnessTex,
         bumpMap: skinBumpTex,
-        bumpScale: 0.0035,
-        roughness: 0.62,
-        metalness: 0.02,
+        bumpScale: 0.0028,
+        roughness: 0.68,
+        metalness: 0.01,
       });
       const matKurta = new THREE.MeshStandardMaterial({
         map: kurtaColorTex,
         bumpMap: fabricBumpTex,
-        bumpScale: 0.0085,
-        roughness: 0.86,
-        sheen: 0.25,
+        bumpScale: 0.011,
+        roughnessMap: cottonRoughnessTex,
+        roughness: 0.90,
+        metalness: 0.0,
+        sheen: 0.18,
       });
       const matDhoti = new THREE.MeshStandardMaterial({
         map: dhotiColorTex,
         bumpMap: fabricBumpTex,
-        bumpScale: 0.0075,
+        bumpScale: 0.0095,
+        roughnessMap: cottonRoughnessTex,
         roughness: 0.88,
+        metalness: 0.0,
+        sheen: 0.22,
       });
-      const matGoldTrim = new THREE.MeshStandardMaterial({ color: '#B87924', roughness: 0.48, metalness: 0.15 });
+      const matGoldTrim = new THREE.MeshStandardMaterial({
+        color: '#B87924',
+        roughness: 0.48,
+        metalness: 0.15,
+      });
+
       const hairTex = makeNoiseCanvas(256, (ctx, s) => {
         ctx.fillStyle = '#9CA3AF';
         ctx.fillRect(0, 0, s, s);
@@ -937,6 +1458,18 @@
         color: '#0D8A7E',
         roughness: 0.32,
         metalness: 0.24,
+      });
+      const matNeckpieceBlack = new THREE.MeshStandardMaterial({
+        color: '#0B0F10',
+        roughness: 0.36,
+        metalness: 0.28,
+      });
+      const matNeckpieceLogoTeal = new THREE.MeshStandardMaterial({
+        color: '#2DD4BF',
+        emissive: '#0D9488',
+        emissiveIntensity: 0.28,
+        roughness: 0.32,
+        metalness: 0.12,
       });
       const matTealGlow = new THREE.MeshStandardMaterial({
         color: '#2DD4BF',
@@ -993,7 +1526,7 @@
       roofBeam.castShadow = true;
       scene.add(roofBeam);
 
-      // Thick-walled lathe profile (outer wall + rolled lip + inner wall) so mud pots never look hollow or broken
+      // Thick-walled terracotta pot profile
       const matkaPoints = [
         new THREE.Vector2(0.0, 0.0),
         new THREE.Vector2(0.11, 0.015),
@@ -1112,14 +1645,20 @@
       weaveSurface.receiveShadow = true;
       charpai.add(weaveSurface);
 
+      const weaveTopY = cotHeight + 0.026;
+      const frontEdgeLocalZ = cotDepth / 2 - 0.034;
+
       const equipMat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.012, 0.56), matMat);
-      equipMat.position.set(-0.37, cotHeight + 0.031, 0.04);
+      equipMat.position.set(-0.37, weaveTopY + 0.006, 0.04);
       equipMat.receiveShadow = true;
       charpai.add(equipMat);
 
       // ---------------------------------------------------------------------
       // 7. BRANDED RESPITRIAGE ESP32-S3 ENGINE
       // ---------------------------------------------------------------------
+      /**
+       * Generates top and front branding textures for the ESP32-S3 triage engine.
+       */
       function createBrandedEngineTextures() {
         const topCanvas = document.createElement('canvas');
         topCanvas.width = 1024;
@@ -1188,7 +1727,6 @@
         ctx.textAlign = 'center';
         ctx.fillText('ESP32-S3 TRIAGE ENGINE', 512, 342);
 
-        // Left side faces the Smartphone; Right side faces the Villager's Neckpiece & Pulse Oximeter
         ctx.font = '700 30px JetBrains Mono, monospace';
         ctx.textAlign = 'left';
         ctx.fillStyle = '#FCD34D';
@@ -1260,7 +1798,7 @@
       const { topTex: engineTopTex, frontTex: engineFrontTex } = createBrandedEngineTextures();
 
       const engineGroup = new THREE.Group();
-      engineGroup.position.set(-0.36, cotHeight + 0.037, 0.72);
+      engineGroup.position.set(-0.36, weaveTopY + 0.012, 0.72);
       engineGroup.rotation.y = 0.28;
       scene.add(engineGroup);
 
@@ -1357,6 +1895,9 @@
       const phoneScreenTex = new THREE.CanvasTexture(phoneCanvas);
       phoneScreenTex.anisotropy = 8;
 
+      /**
+       * Redraws the smartphone UI canvas according to telemetry, swipe, and triage stage.
+       */
       function renderPhoneScreen() {
         const w = phoneCanvas.width;
         const h = phoneCanvas.height;
@@ -1384,7 +1925,6 @@
         pctx.fillStyle = '#CCFBF1';
         pctx.fillText('LiteRT Offline • Phone Link', 56, 154);
 
-        // Left Telemetry Card: SpO2 & Pulse BPM
         const isLocked = phoneStage !== 'streaming';
         pctx.fillStyle = isLocked ? '#FEF2F2' : '#EFF6FF';
         pctx.beginPath();
@@ -1406,7 +1946,6 @@
         pctx.fillStyle = isLocked ? '#7F1D1D' : '#334155';
         pctx.fillText(`${liveBpm} bpm`, 48, 342);
 
-        // Right Telemetry Card: Neckpiece Acoustic Stream
         const rx = 28 + (w - 72) / 2 + 16;
         pctx.fillStyle = '#F0FDFA';
         pctx.beginPath();
@@ -1427,7 +1966,6 @@
         pctx.fillStyle = '#0D8A7E';
         pctx.fillText('Cough + Vowel', rx + 20, 340);
 
-        // Live Tracheal Waveform Card
         pctx.fillStyle = '#0F172A';
         pctx.beginPath();
         pctx.roundRect(28, 388, w - 56, 150, 24);
@@ -1446,7 +1984,6 @@
         }
         pctx.stroke();
 
-        // Swipe Pill Track (vanishes once the swipe is completed)
         const trackX = 28;
         const trackY = 568;
         const trackW = w - 56;
@@ -1490,7 +2027,6 @@
           pctx.restore();
         }
 
-        // Bottom Card: Ready -> Analyzing Screen -> Red Urgent Hospital Referral
         const bottomCardY = showSwipeBar ? 700 : 568;
         const bottomCardH = showSwipeBar ? 330 : 462;
         const bottomCenterY = bottomCardY + bottomCardH / 2;
@@ -1533,7 +2069,6 @@
           pctx.lineWidth = 4;
           pctx.stroke();
 
-          // Animated Circular Spinner Arc
           const cx = w / 2;
           const cy = bottomCardY + 90;
           pctx.strokeStyle = 'rgba(45, 212, 191, 0.25)';
@@ -1558,7 +2093,6 @@
           pctx.fillStyle = '#5EEAD4';
           pctx.fillText('Running LiteRT Offline Model', cx, bottomCardY + 212);
 
-          // Progress Bar
           const barW = w - 136;
           pctx.fillStyle = '#1E293B';
           pctx.beginPath();
@@ -1592,6 +2126,9 @@
       }
       renderPhoneScreen();
 
+      /**
+       * Creates a centered rounded-rectangle THREE.Shape.
+       */
       function createRoundedRectShape(width, height, radius) {
         const s = new THREE.Shape();
         const x = -width / 2;
@@ -1609,7 +2146,7 @@
       }
 
       const phoneGroup = new THREE.Group();
-      phoneGroup.position.set(-0.69, cotHeight + 0.038, 0.71);
+      phoneGroup.position.set(-0.69, weaveTopY + 0.012, 0.71);
       phoneGroup.rotation.y = 0.54;
       scene.add(phoneGroup);
 
@@ -1666,71 +2203,96 @@
         new THREE.BoxGeometry(0.022, 0.024, 0.011),
         new THREE.MeshStandardMaterial({ color: '#D97706', roughness: 0.35, metalness: 0.45 })
       );
-      usbPlug.position.set(0, -pH / 2 - 0.011, 0);
+      usbPlug.position.set(0, -pH / 2 - 0.011, 0.004);
       phoneTiltGroup.add(usbPlug);
 
       const usbStrainRelief = new THREE.Mesh(
         new THREE.CylinderGeometry(0.0068, 0.0085, 0.018, 12),
         matDarkMetal
       );
-      usbStrainRelief.position.set(0, -pH / 2 - 0.030, 0);
+      usbStrainRelief.position.set(0, -pH / 2 - 0.029, 0.006);
       phoneTiltGroup.add(usbStrainRelief);
 
       const phoneUsbAnchor = new THREE.Object3D();
-      phoneUsbAnchor.position.set(0, -pH / 2 - 0.038, 0);
+      phoneUsbAnchor.position.set(0, -pH / 2 - 0.036, 0.007);
       phoneTiltGroup.add(phoneUsbAnchor);
 
       const phoneUsbTangentGuide = new THREE.Object3D();
-      phoneUsbTangentGuide.position.set(0, -pH / 2 - 0.068, 0);
+      phoneUsbTangentGuide.position.set(0, -pH / 2 - 0.062, 0.022);
       phoneTiltGroup.add(phoneUsbTangentGuide);
 
       // ---------------------------------------------------------------------
       // 9. ORGANICALLY SCULPTED SEATED VILLAGER
       // ---------------------------------------------------------------------
       const villagerRoot = new THREE.Group();
-      villagerRoot.position.set(0.08, cotHeight + 0.022, 0.80);
+      villagerRoot.position.set(0.14, weaveTopY, 0.56);
+      villagerRoot.rotation.y = -0.14;
       scene.add(villagerRoot);
 
       const torsoGroup = new THREE.Group();
+      torsoGroup.position.set(0, 0.046, 0);
       villagerRoot.add(torsoGroup);
 
-      // Anatomically seated pelvis & hip cradle that blends smoothly under the kurta and into both thighs
-      const pelvisGeo = new THREE.SphereGeometry(0.168, 32, 24);
-      const pVerts = pelvisGeo.attributes.position;
-      for (let i = 0; i < pVerts.count; i++) {
-        let px = pVerts.getX(i);
-        let py = pVerts.getY(i);
-        let pz = pVerts.getZ(i);
+      // Sculpted left and right gluteal lobes tucked under the seat & kurta hem
+      const GLUTE_X = 0.072;
+      const GLUTE_Y = 0.044;
+      const GLUTE_Z = -0.02;
 
-        px *= 1.06;
-        py *= 0.42;
-        pz *= 0.94;
+      for (const gs of [-1, 1]) {
+        const gluteGeo = new THREE.SphereGeometry(0.076, 24, 20);
+        const gPos = gluteGeo.attributes.position;
+        for (let i = 0; i < gPos.count; i++) {
+          let gx = gPos.getX(i);
+          let gy = gPos.getY(i);
+          let gz = gPos.getZ(i);
 
-        // Flatten the seated base against the charpai and create a natural subtle groin/hip crease forward
-        if (py < -0.022) {
-          py = -0.022 + (py + 0.022) * 0.22;
+          gx *= 1.04;
+          gy *= 0.82;
+          gz *= 0.92;
+
+          const cleftFactor = Math.exp(-Math.pow(gx / 0.026, 2)) * Math.max(0, -gz / 0.076);
+          gz += cleftFactor * 0.006;
+
+          if (gy < -0.042) {
+            gy = -0.042 + (gy + 0.042) * 0.25;
+          }
+
+          gPos.setXYZ(i, gx, gy, gz);
         }
-        if (pz > 0.02) {
-          const forwardT = THREE.MathUtils.clamp((pz - 0.02) / 0.14, 0, 1);
-          py -= forwardT * 0.026;
-          // Gentle central crease between left and right hip origins
-          const centerGroove = Math.exp(-Math.pow(px / 0.045, 2)) * forwardT * 0.014;
-          py -= centerGroove;
-        }
-        pVerts.setXYZ(i, px, py, pz);
+        gluteGeo.computeVertexNormals();
+
+        const gluteLobe = new THREE.Mesh(gluteGeo, matDhoti);
+        gluteLobe.position.set(gs * GLUTE_X, GLUTE_Y, GLUTE_Z);
+        gluteLobe.castShadow = true;
+        gluteLobe.receiveShadow = true;
+        torsoGroup.add(gluteLobe);
       }
-      pelvisGeo.computeVertexNormals();
 
-      const pelvis = new THREE.Mesh(pelvisGeo, matDhoti);
-      pelvis.position.set(0, 0.052, 0.012);
-      pelvis.castShadow = true;
-      pelvis.receiveShadow = true;
-      torsoGroup.add(pelvis);
+      // Broadened seat bridge joining both gluteal masses cleanly beneath the lower kurta
+      const seatBridgeGeo = new THREE.SphereGeometry(0.110, 28, 22);
+      const sbPos = seatBridgeGeo.attributes.position;
+      for (let i = 0; i < sbPos.count; i++) {
+        let sx = sbPos.getX(i);
+        let sy = sbPos.getY(i);
+        let sz = sbPos.getZ(i);
+        sx *= 1.32;
+        sy *= 0.62;
+        sz *= 0.82;
+        if (sy < -0.045) {
+          sy = -0.045 + (sy + 0.045) * 0.25;
+        }
+        sbPos.setXYZ(i, sx, sy, sz);
+      }
+      seatBridgeGeo.computeVertexNormals();
+      const seatBridge = new THREE.Mesh(seatBridgeGeo, matDhoti);
+      seatBridge.position.set(0, 0.045, -0.015);
+      seatBridge.castShadow = true;
+      seatBridge.receiveShadow = true;
+      torsoGroup.add(seatBridge);
 
-      // Soft, natural dhoti lap drape tucked smoothly between the thighs
       const lapDrapeCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.044, 0.065),
-        new THREE.Vector3(0, 0.016, 0.165),
+        new THREE.Vector3(0, 0.056, 0.062),
+        new THREE.Vector3(0, 0.022, 0.165),
         new THREE.Vector3(0, -0.068, 0.226),
         new THREE.Vector3(0, -0.225, 0.236),
       ]);
@@ -1763,10 +2325,9 @@
       centerPleat.receiveShadow = true;
       torsoGroup.add(centerPleat);
 
-      // Subtle vertical cloth pleat creases along the front dhoti apron
       for (const p of [-1, 0, 1]) {
         const pleatCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(p * 0.014, 0.026, 0.155),
+          new THREE.Vector3(p * 0.014, 0.034, 0.155),
           new THREE.Vector3(p * 0.017, -0.064, 0.233),
           new THREE.Vector3(p * 0.015, -0.222, 0.242),
         ]);
@@ -1779,29 +2340,35 @@
         torsoGroup.add(pleatFold);
       }
 
+      // Raised waistband tucked under the kurta so it does not show from behind
       const dhotiWaistBand = new THREE.Mesh(
-        new THREE.TorusGeometry(0.164, 0.012, 12, 28),
+        new THREE.TorusGeometry(0.152, 0.011, 12, 28),
         matDhoti
       );
-      dhotiWaistBand.scale.set(1.08, 0.84, 0.85);
+      dhotiWaistBand.scale.set(1.04, 0.84, 0.84);
       dhotiWaistBand.rotation.x = Math.PI / 2 + 0.04;
-      dhotiWaistBand.position.set(0, 0.072, 0.008);
+      dhotiWaistBand.position.set(0, 0.112, 0.016);
       dhotiWaistBand.castShadow = true;
       torsoGroup.add(dhotiWaistBand);
 
+      const HIP_X = 0.088;
+      const HIP_Y = 0.056;
+      const HIP_Z = 0.012;
+      const CREASE_Z = 0.068;
+
+      // Widened lower kurta hem to cover the seat and blend into the hips
       const kurtaProfile = [
-        new THREE.Vector2(0.0, 0.032),
-        new THREE.Vector2(0.176, 0.045),
-        new THREE.Vector2(0.166, 0.15),
-        new THREE.Vector2(0.158, 0.27),
-        new THREE.Vector2(0.174, 0.40),
-        new THREE.Vector2(0.156, 0.48),
-        new THREE.Vector2(0.068, 0.51),
+        new THREE.Vector2(0.0, 0.034),
+        new THREE.Vector2(0.186, 0.046),
+        new THREE.Vector2(0.172, 0.15),
+        new THREE.Vector2(0.154, 0.27),
+        new THREE.Vector2(0.160, 0.40),
+        new THREE.Vector2(0.142, 0.48),
+        new THREE.Vector2(0.064, 0.51),
         new THREE.Vector2(0.0, 0.51),
       ];
-      const kurtaGeo = new THREE.LatheGeometry(kurtaProfile, 40);
-      kurtaGeo.scale(1.10, 1.0, 0.84);
-      // Displace kurta vertices so the lower skirt drapes smoothly over the seated lap and hip creases
+      const kurtaGeo = new THREE.LatheGeometry(kurtaProfile, 44);
+      kurtaGeo.scale(1.04, 1.0, 0.85);
       const kPos = kurtaGeo.attributes.position;
       for (let i = 0; i < kPos.count; i++) {
         let kx = kPos.getX(i);
@@ -1809,19 +2376,32 @@
         let kz = kPos.getZ(i);
         const ang = Math.atan2(kz, kx);
         const hFactor = Math.sin(THREE.MathUtils.clamp((ky - 0.035) / 0.46, 0, 1) * Math.PI);
-        const foldWave = (Math.sin(ang * 7.0 + ky * 18.0) * 0.003 + Math.cos(ang * 4.0 - ky * 12.0) * 0.0022) * hFactor;
+        const foldWave =
+          (Math.sin(ang * 7.0 + ky * 18.0) * 0.0028 + Math.cos(ang * 4.0 - ky * 12.0) * 0.002) *
+          hFactor;
         kx += Math.cos(ang) * foldWave;
         kz += Math.sin(ang) * foldWave;
 
-        // Anatomically seated lower kurta drape: flares forward gently over the upper thighs and creases at the hip flex
-        if (ky < 0.16 && kz > 0.0) {
-          const lapT = THREE.MathUtils.clamp((0.16 - ky) / 0.125, 0, 1);
-          const smoothLap = lapT * lapT * (3 - 2 * lapT);
-          const thighAlign = Math.exp(-Math.pow((Math.abs(kx) - 0.088) / 0.075, 2));
-          const centerDip = Math.exp(-Math.pow(kx / 0.042, 2));
+        // Soft posterior seat drape on the lower back of the kurta
+        if (ky < 0.22 && kz < 0.0) {
+          const backT = THREE.MathUtils.clamp((0.22 - ky) / 0.185, 0, 1);
+          const smoothBack = backT * backT * (3 - 2 * backT);
+          const seatArch = Math.cos(THREE.MathUtils.clamp(kx / 0.18, -1, 1) * (Math.PI * 0.5));
+          kz -= smoothBack * seatArch * 0.020;
+          ky -= smoothBack * seatArch * 0.005;
+        }
 
-          kz += smoothLap * (0.042 * thighAlign + 0.018 * centerDip);
-          ky += smoothLap * (0.012 * thighAlign - 0.008 * centerDip);
+        if (ky < 0.175 && kz > 0.0) {
+          const lapT = THREE.MathUtils.clamp((0.175 - ky) / 0.135, 0, 1);
+          const smoothLap = lapT * lapT * (3 - 2 * lapT);
+          const thighAlign = Math.exp(-Math.pow((Math.abs(kx) - HIP_X) / 0.072, 2));
+          const centerDip = Math.exp(-Math.pow(kx / 0.040, 2));
+
+          const creaseBand = Math.exp(-Math.pow((ky - 0.068) / 0.024, 2));
+          const creasePinch = creaseBand * (0.008 * thighAlign + 0.005 * centerDip);
+
+          kz += smoothLap * (0.044 * thighAlign + 0.016 * centerDip) - creasePinch * 0.6;
+          ky += smoothLap * (0.013 * thighAlign - 0.006 * centerDip) - creasePinch;
         }
 
         kPos.setXYZ(i, kx, ky, kz);
@@ -1832,30 +2412,33 @@
       kurtaBody.receiveShadow = true;
       torsoGroup.add(kurtaBody);
 
-      // Draped kurta lower hem following the seated lap contour
       const hemCurvePts = [];
-      const hemSteps = 36;
+      const hemSteps = 40;
       for (let s = 0; s <= hemSteps; s++) {
         const a = (s / hemSteps) * Math.PI * 2;
-        let hx = Math.cos(a) * 0.175 * 1.10;
-        let hz = Math.sin(a) * 0.175 * 0.84;
+        let hx = Math.cos(a) * 0.185 * 1.04;
+        let hz = Math.sin(a) * 0.185 * 0.85;
         let hy = 0.046;
+        if (hz < 0.0) {
+          const seatArch = Math.cos(THREE.MathUtils.clamp(hx / 0.18, -1, 1) * (Math.PI * 0.5));
+          hz -= seatArch * 0.020;
+          hy -= seatArch * 0.005;
+        }
         if (hz > 0.0) {
-          const thighAlign = Math.exp(-Math.pow((Math.abs(hx) - 0.088) / 0.075, 2));
-          const centerDip = Math.exp(-Math.pow(hx / 0.042, 2));
-          hz += 0.042 * thighAlign + 0.018 * centerDip;
-          hy += 0.012 * thighAlign - 0.008 * centerDip;
+          const thighAlign = Math.exp(-Math.pow((Math.abs(hx) - HIP_X) / 0.072, 2));
+          const centerDip = Math.exp(-Math.pow(hx / 0.040, 2));
+          hz += 0.044 * thighAlign + 0.016 * centerDip;
+          hy += 0.013 * thighAlign - 0.006 * centerDip;
         }
         hemCurvePts.push(new THREE.Vector3(hx, hy, hz));
       }
       const kurtaHemCurve = new THREE.CatmullRomCurve3(hemCurvePts, true);
       const kurtaHem = new THREE.Mesh(
-        new THREE.TubeGeometry(kurtaHemCurve, 44, 0.0045, 8, true),
+        new THREE.TubeGeometry(kurtaHemCurve, 48, 0.0042, 8, true),
         matKurta
       );
       torsoGroup.add(kurtaHem);
 
-      // Mandarian/Bandhgala collar with woven edge piping
       const collarRing = new THREE.Mesh(
         new THREE.CylinderGeometry(0.068, 0.074, 0.034, 24, 1, true),
         matKurta
@@ -1863,7 +2446,6 @@
       collarRing.position.set(0, 0.515, 0.008);
       torsoGroup.add(collarRing);
 
-      // Flush-mounted realistic mother-of-pearl kurta buttons & subtle thread loops directly on the chest fabric
       const matButton = new THREE.MeshStandardMaterial({
         color: '#E5DEC9',
         roughness: 0.34,
@@ -1874,16 +2456,15 @@
         roughness: 0.85,
       });
       const buttonConfigs = [
-        { y: 0.468, z: 0.1355, tiltX: -0.28 },
-        { y: 0.422, z: 0.1435, tiltX: -0.09 },
-        { y: 0.376, z: 0.1455, tiltX: 0.02 },
+        { y: 0.468, z: 0.1235, tiltX: -0.28 },
+        { y: 0.422, z: 0.1305, tiltX: -0.09 },
+        { y: 0.376, z: 0.1325, tiltX: 0.02 },
       ];
       for (const bc of buttonConfigs) {
         const btnGroup = new THREE.Group();
         btnGroup.position.set(0, bc.y, bc.z);
         btnGroup.rotation.x = bc.tiltX;
 
-        // Domed button disc with raised rim
         const btnDisc = new THREE.Mesh(
           new THREE.CylinderGeometry(0.0044, 0.0048, 0.0022, 16),
           matButton
@@ -1898,7 +2479,6 @@
         btnRim.position.z = 0.001;
         btnGroup.add(btnRim);
 
-        // Cross-stitched center thread
         const stitchA = new THREE.Mesh(new THREE.BoxGeometry(0.0032, 0.0007, 0.0008), matThread);
         stitchA.position.z = 0.0012;
         stitchA.rotation.z = Math.PI / 4;
@@ -1914,17 +2494,20 @@
 
       for (const side of [-1, 1]) {
         const hipGroup = new THREE.Group();
-        hipGroup.position.set(side * 0.088, 0.056, 0.012);
+        hipGroup.position.set(side * HIP_X, HIP_Y, HIP_Z);
         villagerRoot.add(hipGroup);
 
-        // Continuous organic leg profile emerging naturally from beneath the seated torso/hip crease
-        // through the thigh, sculpted knee joint, and draped dhoti calf
-        const hipOrigin = new THREE.Vector3(side * -0.012, 0.022, -0.032);
-        const hipFlexPos = new THREE.Vector3(side * -0.004, 0.006, 0.048);
-        const midThigh = new THREE.Vector3(side * 0.003, -0.002, 0.135);
-        const kneeJointPos = new THREE.Vector3(side * 0.006, -0.008, 0.232);
-        const upperCalfPos = new THREE.Vector3(side * 0.006, -0.105, 0.244);
-        const lowerCalfPos = new THREE.Vector3(side * 0.005, -0.268, 0.238);
+        const socketX = side * GLUTE_X - side * HIP_X;
+        const socketY = GLUTE_Y - HIP_Y;
+        const socketZ = GLUTE_Z - HIP_Z;
+
+        // Smooth pelvis-to-thigh transition starting inside the hip socket and crossing the front edge
+        const hipOrigin = new THREE.Vector3(socketX * 0.72, socketY + 0.006, socketZ * 0.65);
+        const hipFlexPos = new THREE.Vector3(side * -0.002, 0.002, CREASE_Z - HIP_Z);
+        const midThigh = new THREE.Vector3(side * 0.003, -0.001, 0.145);
+        const kneeJointPos = new THREE.Vector3(side * 0.006, -0.004, frontEdgeLocalZ - HIP_Z + 0.032);
+        const upperCalfPos = new THREE.Vector3(side * 0.006, -0.102, frontEdgeLocalZ - HIP_Z + 0.042);
+        const lowerCalfPos = new THREE.Vector3(side * 0.005, -0.258, frontEdgeLocalZ - HIP_Z + 0.040);
 
         const dhotiLegCurve = new THREE.CatmullRomCurve3(
           [hipOrigin, hipFlexPos, midThigh, kneeJointPos, upperCalfPos, lowerCalfPos],
@@ -1934,7 +2517,7 @@
 
         const dLegSegs = 48;
         const dLegRadSegs = 24;
-        const dhotiLegGeo = new THREE.TubeGeometry(dhotiLegCurve, dLegSegs, 0.062, dLegRadSegs, false);
+        const dhotiLegGeo = new THREE.TubeGeometry(dhotiLegCurve, dLegSegs, 0.068, dLegRadSegs, false);
         const dlPos = dhotiLegGeo.attributes.position;
         const dlCenter = new THREE.Vector3();
         const dlVert = new THREE.Vector3();
@@ -1945,42 +2528,36 @@
           dhotiLegCurve.getPointAt(t, dlCenter);
           dhotiLegCurve.getTangentAt(t, dlTangent);
 
-          // Natural anatomical taper: smooth hip socket origin (1.16) -> full upper thigh (1.08) ->
-          // tapered distal thigh (0.94) -> sculpted knee joint (0.97) -> draped dhoti calf (0.84)
           let radScale;
-          if (t < 0.16) {
-            radScale = THREE.MathUtils.lerp(1.16, 1.08, t / 0.16);
+          if (t < 0.20) {
+            radScale = THREE.MathUtils.lerp(1.24, 1.12, t / 0.20);
           } else if (t < 0.46) {
-            radScale = THREE.MathUtils.lerp(1.08, 0.94, (t - 0.16) / 0.30);
+            radScale = THREE.MathUtils.lerp(1.12, 0.96, (t - 0.20) / 0.26);
           } else if (t < 0.58) {
             const kneeCurve = Math.sin(((t - 0.46) / 0.12) * Math.PI) * 0.055;
-            radScale = THREE.MathUtils.lerp(0.94, 0.92, (t - 0.46) / 0.12) + kneeCurve;
+            radScale = THREE.MathUtils.lerp(0.96, 0.92, (t - 0.46) / 0.12) + kneeCurve;
           } else {
             radScale = THREE.MathUtils.lerp(0.92, 0.82, (t - 0.58) / 0.42);
           }
 
-          // Subtle inguinal/hip-flex crease compression where the thigh meets the torso
           const hipCreaseCompress =
-            t < 0.22 ? 1.0 - Math.sin((t / 0.22) * Math.PI) * 0.10 : 1.0;
+            t < 0.22 ? 1.0 - Math.sin((t / 0.22) * Math.PI) * 0.08 : 1.0;
 
-          // Subtle fabric drape ridges along the dhoti leg wrap
           const drapeRipple = 1.0 + Math.sin(t * Math.PI * 10.0 + side * 0.8) * 0.02;
 
           for (let j = 0; j <= dLegRadSegs; j++) {
             const idx = i * (dLegRadSegs + 1) + j;
             dlVert.fromBufferAttribute(dlPos, idx).sub(dlCenter);
 
-            // Slightly wider mediolateral thigh/knee width and natural anterior patella shape
             const patellaBoost =
               t > 0.46 && t < 0.56 && dlVert.z > 0.015
                 ? Math.sin(((t - 0.46) / 0.10) * Math.PI) * 0.008
                 : 0;
 
-            dlVert.x *= radScale * 1.05 * drapeRipple;
-            dlVert.y *= radScale * 0.88 * hipCreaseCompress * drapeRipple;
+            dlVert.x *= radScale * 1.10 * drapeRipple;
+            dlVert.y *= radScale * 0.94 * hipCreaseCompress * drapeRipple;
             dlVert.z = dlVert.z * radScale * drapeRipple + patellaBoost;
 
-            // Flatten underside of seated thigh slightly where it rests on the charpai weave
             if (t < 0.48 && dlVert.y < -0.042) {
               dlVert.y = -0.042 + (dlVert.y + 0.042) * 0.35;
             }
@@ -1997,36 +2574,58 @@
         hipGroup.add(dhotiLegMesh);
 
         const kneeGroup = new THREE.Group();
-        kneeGroup.position.set(side * 0.005, -0.008, 0.238);
+        kneeGroup.position.set(side * 0.005, -0.004, frontEdgeLocalZ - HIP_Z + 0.036);
         hipGroup.add(kneeGroup);
 
         const hemTrim = new THREE.Mesh(
           new THREE.CylinderGeometry(0.053, 0.053, 0.016, 20),
           matGoldTrim
         );
-        hemTrim.position.set(0, -0.262, 0.0);
+        hemTrim.position.set(0, -0.254, 0.0);
         kneeGroup.add(hemTrim);
 
-        // Anatomically tapered bare lower leg (gastrocnemius/shin tapering down into malleoli/ankle)
-        const shinGeo = new THREE.CylinderGeometry(0.044, 0.031, 0.265, 18, 8);
+        const shinGeo = new THREE.CylinderGeometry(0.043, 0.029, 0.258, 22, 16);
         const shPos = shinGeo.attributes.position;
         for (let i = 0; i < shPos.count; i++) {
+          let sx = shPos.getX(i);
           const sy = shPos.getY(i);
-          const sz = shPos.getZ(i);
-          const yNorm = (sy + 0.1325) / 0.265; // 0 at ankle, 1 at upper shin
-          // Subtle posterior calf curve and anterior tibial crest
-          const calfCurve = Math.sin(yNorm * Math.PI) * -0.006;
-          shPos.setZ(i, sz * 1.08 + calfCurve);
+          let sz = shPos.getZ(i);
+
+          if (!Number.isFinite(sx) || !Number.isFinite(sy) || !Number.isFinite(sz)) {
+            shPos.setXYZ(i, 0, Number.isFinite(sy) ? sy : 0, 0);
+            continue;
+          }
+
+          const rawNorm = (sy + 0.129) / 0.258;
+          const yNorm = THREE.MathUtils.clamp(Number.isFinite(rawNorm) ? rawNorm : 0.5, 0, 1);
+
+          const calfBase = Math.pow(yNorm, 0.85) * Math.PI;
+          const calfBulge = Number.isFinite(calfBase) ? Math.sin(calfBase) * -0.0085 : 0;
+
+          const malleolusExponent = -Math.pow((yNorm - 0.08) / 0.06, 2);
+          const malleolusFactor = Number.isFinite(malleolusExponent) ? Math.exp(malleolusExponent) : 0;
+
+          const nextX = sx * (1.0 + malleolusFactor * 0.11);
+          const nextZ = sz * 1.08 + calfBulge;
+
+          shPos.setXYZ(
+            i,
+            Number.isFinite(nextX) ? nextX : sx,
+            sy,
+            Number.isFinite(nextZ) ? nextZ : sz
+          );
         }
+        shPos.needsUpdate = true;
         shinGeo.computeVertexNormals();
+        shinGeo.computeBoundingSphere();
 
         const lowerShin = new THREE.Mesh(shinGeo, matSkin);
-        lowerShin.position.set(0, -0.392, 0.0);
+        lowerShin.position.set(0, -0.382, 0.0);
         lowerShin.castShadow = true;
         kneeGroup.add(lowerShin);
 
         const ankleGroup = new THREE.Group();
-        ankleGroup.position.set(0, -0.528, 0.0);
+        ankleGroup.position.set(0, -0.511, 0.0);
         kneeGroup.add(ankleGroup);
 
         const ankleJoint = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 12), matSkin);
@@ -2062,7 +2661,7 @@
 
       const neckBand = new THREE.Mesh(
         new THREE.TorusGeometry(0.068, 0.011, 12, 28, Math.PI * 1.45),
-        matDarkMetal
+        matNeckpieceBlack
       );
       neckBand.rotation.x = Math.PI / 2 + 0.12;
       neckBand.rotation.z = -Math.PI * 0.22;
@@ -2070,73 +2669,49 @@
 
       const piezoPod = new THREE.Mesh(
         new THREE.CylinderGeometry(0.022, 0.024, 0.018, 20),
-        matTealHousing
+        matNeckpieceBlack
       );
       piezoPod.rotation.x = Math.PI / 2;
       piezoPod.position.set(0, -0.006, 0.068);
       collarGroup.add(piezoPod);
 
-      // RespiTriage logo emblem mounted on the front face of the piezo neckpiece pod
-      const neckLogoCanvas = document.createElement('canvas');
-      neckLogoCanvas.width = 256;
-      neckLogoCanvas.height = 256;
-      const nlCtx = neckLogoCanvas.getContext('2d');
-      nlCtx.fillStyle = '#FFFFFF';
-      nlCtx.beginPath();
-      nlCtx.arc(128, 128, 122, 0, Math.PI * 2);
-      nlCtx.fill();
-      nlCtx.strokeStyle = '#0D8A7E';
-      nlCtx.lineWidth = 10;
-      nlCtx.stroke();
+      const neckEmblemGroup = new THREE.Group();
+      neckEmblemGroup.position.set(0, -0.006, 0.0774);
+      collarGroup.add(neckEmblemGroup);
 
-      nlCtx.save();
-      nlCtx.translate(38, 42);
-      nlCtx.scale(3.1, 3.1);
-      nlCtx.strokeStyle = '#0D8A7E';
-      nlCtx.lineWidth = 5.5;
-      nlCtx.lineCap = 'round';
-      nlCtx.lineJoin = 'round';
-      nlCtx.beginPath();
-      nlCtx.arc(28, 24, 18, Math.PI, 0, false);
-      nlCtx.stroke();
-      nlCtx.beginPath();
-      nlCtx.moveTo(6, 27);
-      nlCtx.lineTo(17, 27);
-      nlCtx.lineTo(22, 15);
-      nlCtx.lineTo(29, 36);
-      nlCtx.lineTo(35, 23);
-      nlCtx.lineTo(45, 23);
-      nlCtx.stroke();
-      nlCtx.fillStyle = '#0D8A7E';
-      nlCtx.beginPath();
-      nlCtx.arc(46, 36, 5.5, 0, Math.PI * 2);
-      nlCtx.fill();
-      nlCtx.restore();
-
-      nlCtx.font = '800 32px Inter, system-ui, sans-serif';
-      nlCtx.textAlign = 'center';
-      nlCtx.fillStyle = '#0A3330';
-      nlCtx.fillText('RespiTriage', 128, 204);
-
-      const neckLogoTex = new THREE.CanvasTexture(neckLogoCanvas);
-      neckLogoTex.anisotropy = 8;
-      const neckLogoBadge = new THREE.Mesh(
-        new THREE.CircleGeometry(0.0145, 24),
-        new THREE.MeshBasicMaterial({ map: neckLogoTex })
+      const emblemArchCurve = new THREE.ArcCurve(0, 0.001, 0.0085, 0, Math.PI, false);
+      const emblemArchPoints = emblemArchCurve.getPoints(20).map((pt) => new THREE.Vector3(pt.x, pt.y, 0));
+      const emblemArchGeo = new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3(emblemArchPoints),
+        20,
+        0.0014,
+        8,
+        false
       );
-      neckLogoBadge.position.set(0, -0.006, 0.0778);
-      collarGroup.add(neckLogoBadge);
+      neckEmblemGroup.add(new THREE.Mesh(emblemArchGeo, matNeckpieceLogoTeal));
 
-      const piezoRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.0175, 0.0028, 10, 24),
-        matTealGlow
+      const emblemWaveCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.0105, -0.0005, 0.0004),
+        new THREE.Vector3(-0.0052, -0.0005, 0.0004),
+        new THREE.Vector3(-0.0024, 0.0052, 0.0004),
+        new THREE.Vector3(0.0008, -0.0058, 0.0004),
+        new THREE.Vector3(0.0038, 0.0012, 0.0004),
+        new THREE.Vector3(0.0098, 0.0012, 0.0004),
+      ]);
+      const emblemWaveGeo = new THREE.TubeGeometry(emblemWaveCurve, 28, 0.0013, 8, false);
+      neckEmblemGroup.add(new THREE.Mesh(emblemWaveGeo, matNeckpieceLogoTeal));
+
+      const emblemDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.0021, 12, 12),
+        matNeckpieceLogoTeal
       );
-      piezoRing.position.set(0, -0.006, 0.0775);
-      collarGroup.add(piezoRing);
+      emblemDot.scale.set(1, 1, 0.45);
+      emblemDot.position.set(0.0086, -0.0052, 0.0004);
+      neckEmblemGroup.add(emblemDot);
 
       const collarBoot = new THREE.Mesh(
         new THREE.CylinderGeometry(0.006, 0.009, 0.024, 12),
-        matDarkMetal
+        matNeckpieceBlack
       );
       collarBoot.rotation.z = Math.PI / 3;
       collarBoot.position.set(-0.032, -0.014, 0.064);
@@ -2150,7 +2725,60 @@
       headGroup.position.set(0, 0.67, 0.02);
       torsoGroup.add(headGroup);
 
-      // Unified anatomically sculpted head & jaw-chin geometry (single continuous mesh so cranium, cheeks, jawline, and chin blend seamlessly)
+      // Reference-inspired weathered facial skin, forehead/glabellar creases, and white stubble
+      const faceDetailTex = makeNoiseCanvas(512, (ctx, s) => {
+        ctx.fillStyle = '#7C4B2C';
+        ctx.fillRect(0, 0, s, s);
+
+        for (let i = 0; i < 650; i++) {
+          const x = Math.random() * s;
+          const y = Math.random() * s;
+          const r = 6 + Math.random() * 26;
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+          if (Math.random() > 0.45) {
+            grad.addColorStop(0, 'rgba(154, 98, 60, 0.16)');
+            grad.addColorStop(1, 'rgba(154, 98, 60, 0)');
+          } else {
+            grad.addColorStop(0, 'rgba(68, 34, 16, 0.17)');
+            grad.addColorStop(1, 'rgba(68, 34, 16, 0)');
+          }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Forehead & crow's-feet lines around upper/mid face band
+        ctx.strokeStyle = 'rgba(48, 22, 10, 0.34)';
+        ctx.lineWidth = 1.6;
+        for (let row = 0; row < 4; row++) {
+          const fy = 116 + row * 14;
+          ctx.beginPath();
+          ctx.moveTo(156, fy);
+          ctx.quadraticCurveTo(256, fy + (row % 2 === 0 ? -4 : 4), 356, fy);
+          ctx.stroke();
+        }
+
+        // Glabellar frown lines between brows
+        ctx.lineWidth = 2.0;
+        for (const gx of [246, 266]) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 168);
+          ctx.quadraticCurveTo(gx + (gx < 256 ? 2 : -2), 184, gx + (gx < 256 ? -2 : 2), 202);
+          ctx.stroke();
+        }
+      });
+      faceDetailTex.repeat.set(1, 1);
+
+      const matFaceSkin = new THREE.MeshStandardMaterial({
+        map: faceDetailTex,
+        roughnessMap: skinRoughnessTex,
+        bumpMap: faceDetailTex,
+        bumpScale: 0.0042,
+        roughness: 0.72,
+        metalness: 0.01,
+      });
+
       const headGeo = new THREE.SphereGeometry(0.104, 36, 32);
       const hPos = headGeo.attributes.position;
       for (let i = 0; i < hPos.count; i++) {
@@ -2158,31 +2786,30 @@
         let hy = hPos.getY(i);
         let hz = hPos.getZ(i);
 
-        // Base cranial proportions
         hx *= 0.91;
-        hy *= 1.08;
+        hy *= 1.06;
         hz *= 0.98;
 
-        // Smoothly taper and extend lower face into a natural jawline, chin, and submental neck transition
+        // Subtle, symmetrical cheekbone shaping without protruding side bulges
+        if (hy > -0.015 && hy < 0.03 && hz > 0.03) {
+          const cheekFactor = Math.exp(-Math.pow((hy - 0.008) / 0.025, 2));
+          hx += Math.sign(hx) * cheekFactor * 0.0025;
+        }
+
         if (hy < 0.0) {
           const lowerT = THREE.MathUtils.clamp(-hy / 0.112, 0, 1);
           const smoothLower = lowerT * lowerT * (3 - 2 * lowerT);
 
-          // Narrow jaw width gently toward the chin while preserving realistic mandibular angles
-          const jawWidthTaper = THREE.MathUtils.lerp(1.0, 0.64, smoothLower);
+          const jawWidthTaper = THREE.MathUtils.lerp(1.0, 0.72, smoothLower);
           hx *= jawWidthTaper;
+          hy -= smoothLower * 0.016;
 
-          // Elongate lower third of the face slightly for natural chin height
-          hy -= smoothLower * 0.020;
-
-          // Sculpt anterior chin prominence and smooth submental under-chin curve into the neck
           if (hz > 0.0) {
             const frontFactor = THREE.MathUtils.clamp(hz / 0.098, 0, 1);
-            const chinCurve = Math.sin(lowerT * Math.PI) * frontFactor * 0.014;
+            const chinCurve = Math.sin(lowerT * Math.PI) * frontFactor * 0.013;
             hz += chinCurve;
           } else {
-            // Smoothly tuck the back/underside of the jaw into the upper neck
-            hz *= THREE.MathUtils.lerp(1.0, 0.72, smoothLower);
+            hz *= THREE.MathUtils.lerp(1.0, 0.76, smoothLower);
           }
         }
 
@@ -2190,53 +2817,70 @@
       }
       headGeo.computeVertexNormals();
 
-      const cranium = new THREE.Mesh(headGeo, matSkin);
+      const cranium = new THREE.Mesh(headGeo, matFaceSkin);
       cranium.castShadow = true;
       cranium.receiveShadow = true;
       headGroup.add(cranium);
 
-      const noseBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.014, 0.038, 12), matSkin);
-      noseBridge.rotation.x = -0.28;
-      noseBridge.position.set(0, 0.002, 0.096);
+      // Slightly broader weathered nose bridge, tip, and alae
+      const noseBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.0165, 0.042, 14), matFaceSkin);
+      noseBridge.rotation.x = -0.26;
+      noseBridge.position.set(0, 0.003, 0.097);
       headGroup.add(noseBridge);
 
-      const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.015, 14, 14), matSkin);
-      noseTip.position.set(0, -0.012, 0.105);
+      const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.0175, 16, 14), matFaceSkin);
+      noseTip.scale.set(1.12, 0.92, 1.05);
+      noseTip.position.set(0, -0.013, 0.107);
       headGroup.add(noseTip);
 
-      // Subtle nostril wings without protruding cheek rods
       for (const ns of [-1, 1]) {
-        const nostrilWing = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 12, 12), matSkin);
-        nostrilWing.scale.set(0.95, 0.78, 1.05);
-        nostrilWing.position.set(ns * 0.013, -0.016, 0.100);
+        const nostrilWing = new THREE.Mesh(new THREE.SphereGeometry(0.010, 12, 12), matFaceSkin);
+        nostrilWing.scale.set(1.02, 0.82, 1.12);
+        nostrilWing.position.set(ns * 0.015, -0.017, 0.101);
         headGroup.add(nostrilWing);
+
+        // Nasolabial fold line framing the mouth and moustache
+        const nasolabialCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(ns * 0.016, -0.018, 0.098),
+          new THREE.Vector3(ns * 0.024, -0.032, 0.094),
+          new THREE.Vector3(ns * 0.028, -0.048, 0.086),
+        ]);
+        const nasolabialFold = new THREE.Mesh(
+          new THREE.TubeGeometry(nasolabialCurve, 12, 0.0014, 6, false),
+          new THREE.MeshStandardMaterial({ color: '#4B2512', roughness: 0.85 })
+        );
+        headGroup.add(nasolabialFold);
       }
 
       const eyelids = [];
       const matSclera = new THREE.MeshBasicMaterial({ color: '#F8FAFC' });
-      const matIris = new THREE.MeshBasicMaterial({ color: '#1E1B18' });
-      const matSilverBrow = new THREE.MeshStandardMaterial({ color: '#CBD5E1', roughness: 0.85 });
+      const matIris = new THREE.MeshBasicMaterial({ color: '#241710' });
+      const matSilverBrow = new THREE.MeshStandardMaterial({ color: '#D8DEE6', roughness: 0.88 });
+      const eyeLookGroups = [];
 
       for (const es of [-1, 1]) {
+        const eyePivot = new THREE.Group();
+        eyePivot.position.set(es * 0.034, 0.016, 0.089);
+        headGroup.add(eyePivot);
+        eyeLookGroups.push(eyePivot);
+
         const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.013, 14, 14), matSclera);
         sclera.scale.set(1.15, 0.78, 0.85);
-        sclera.position.set(es * 0.034, 0.016, 0.089);
-        headGroup.add(sclera);
+        eyePivot.add(sclera);
 
         const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 12, 12), matIris);
-        iris.position.set(es * 0.033, 0.016, 0.098);
-        headGroup.add(iris);
+        iris.position.set(es * -0.001, 0, 0.009);
+        eyePivot.add(iris);
 
         const lid = new THREE.Mesh(
           new THREE.SphereGeometry(0.014, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
-          matSkin
+          matFaceSkin
         );
         lid.position.set(es * 0.034, 0.017, 0.089);
         lid.rotation.x = -0.55;
         headGroup.add(lid);
         eyelids.push(lid);
 
-        // Organic curved & tapered salt-and-pepper eyebrow following the brow ridge
         const browCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(es * 0.016, 0.0285, 0.0955),
           new THREE.Vector3(es * 0.027, 0.0332, 0.0945),
@@ -2245,17 +2889,16 @@
         ]);
         const browSegs = 14;
         const browRadSegs = 8;
-        const browGeo = new THREE.TubeGeometry(browCurve, browSegs, 0.0036, browRadSegs, false);
+        const browGeo = new THREE.TubeGeometry(browCurve, browSegs, 0.0042, browRadSegs, false);
         const bPos = browGeo.attributes.position;
         const bCenter = new THREE.Vector3();
         const bVert = new THREE.Vector3();
         for (let i = 0; i <= browSegs; i++) {
           const t = i / browSegs;
           browCurve.getPointAt(t, bCenter);
-          // Fuller medial head, gently arched body, finely tapered lateral tail
           const taper = t < 0.25
-            ? THREE.MathUtils.lerp(0.88, 1.08, t / 0.25)
-            : THREE.MathUtils.lerp(1.08, 0.28, (t - 0.25) / 0.75);
+            ? THREE.MathUtils.lerp(0.88, 1.12, t / 0.25)
+            : THREE.MathUtils.lerp(1.12, 0.34, (t - 0.25) / 0.75);
           for (let j = 0; j <= browRadSegs; j++) {
             const idx = i * (browRadSegs + 1) + j;
             bVert.fromBufferAttribute(bPos, idx).sub(bCenter);
@@ -2270,104 +2913,171 @@
         const brow = new THREE.Mesh(browGeo, matSilverBrow);
         headGroup.add(brow);
 
-        // Anatomically sculpted ear (outer helix rim, concha hollow, antihelix ridge, tragus, and earlobe)
+        // Prominent, slightly flared ears matching the reference portrait
         const earGroup = new THREE.Group();
-        earGroup.position.set(es * 0.091, 0.002, -0.005);
-        earGroup.rotation.y = es * 0.22;
-        earGroup.rotation.z = -es * 0.08;
-        earGroup.rotation.x = -0.06;
+        earGroup.position.set(es * 0.091, 0.001, -0.004);
+        earGroup.rotation.y = es * 0.28;
+        earGroup.rotation.z = -es * 0.06;
+        earGroup.rotation.x = -0.05;
         headGroup.add(earGroup);
 
-        // Ear pinna base shell
-        const earPinna = new THREE.Mesh(new THREE.SphereGeometry(0.022, 18, 16), matSkin);
-        earPinna.scale.set(0.32, 1.18, 0.72);
+        const earPinna = new THREE.Mesh(new THREE.SphereGeometry(0.025, 18, 16), matFaceSkin);
+        earPinna.scale.set(0.34, 1.24, 0.78);
         earGroup.add(earPinna);
 
-        // Darker recessed concha bowl (inner ear hollow)
         const matInnerEar = new THREE.MeshStandardMaterial({
-          color: '#522E1A',
-          roughness: 0.75,
+          color: '#4F2A16',
+          roughness: 0.78,
         });
-        const earConcha = new THREE.Mesh(new THREE.SphereGeometry(0.011, 14, 12), matInnerEar);
-        earConcha.scale.set(0.36, 1.05, 0.65);
-        earConcha.position.set(es * 0.0038, -0.001, 0.002);
+        const earConcha = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 14, 12), matInnerEar);
+        earConcha.scale.set(0.38, 1.08, 0.68);
+        earConcha.position.set(es * 0.0042, -0.001, 0.002);
         earGroup.add(earConcha);
 
-        // Outer curved helix rim
         const helixCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(es * 0.002, 0.006, 0.011),
-          new THREE.Vector3(es * 0.0045, 0.022, 0.005),
-          new THREE.Vector3(es * 0.0055, 0.020, -0.009),
-          new THREE.Vector3(es * 0.005, 0.002, -0.014),
-          new THREE.Vector3(es * 0.0035, -0.015, -0.009),
+          new THREE.Vector3(es * 0.002, 0.007, 0.012),
+          new THREE.Vector3(es * 0.005, 0.025, 0.005),
+          new THREE.Vector3(es * 0.006, 0.022, -0.010),
+          new THREE.Vector3(es * 0.0055, 0.002, -0.015),
+          new THREE.Vector3(es * 0.004, -0.016, -0.010),
         ]);
-        const helixGeo = new THREE.TubeGeometry(helixCurve, 18, 0.0027, 8, false);
-        const earHelix = new THREE.Mesh(helixGeo, matSkin);
+        const helixGeo = new THREE.TubeGeometry(helixCurve, 18, 0.0031, 8, false);
+        const earHelix = new THREE.Mesh(helixGeo, matFaceSkin);
         earGroup.add(earHelix);
 
-        // Inner antihelix cartilage ridge
         const antihelixCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(es * 0.0048, 0.013, 0.003),
-          new THREE.Vector3(es * 0.0052, 0.003, -0.006),
-          new THREE.Vector3(es * 0.0044, -0.009, -0.004),
+          new THREE.Vector3(es * 0.0052, 0.014, 0.003),
+          new THREE.Vector3(es * 0.0056, 0.003, -0.007),
+          new THREE.Vector3(es * 0.0048, -0.010, -0.004),
         ]);
-        const antihelixGeo = new THREE.TubeGeometry(antihelixCurve, 12, 0.0021, 8, false);
-        const earAntihelix = new THREE.Mesh(antihelixGeo, matSkin);
+        const antihelixGeo = new THREE.TubeGeometry(antihelixCurve, 12, 0.0023, 8, false);
+        const earAntihelix = new THREE.Mesh(antihelixGeo, matFaceSkin);
         earGroup.add(earAntihelix);
 
-        // Anterior tragus flap in front of the ear canal
-        const earTragus = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 10, 10), matSkin);
-        earTragus.scale.set(0.65, 1.15, 0.75);
-        earTragus.position.set(es * 0.0045, -0.003, 0.0095);
+        const earTragus = new THREE.Mesh(new THREE.SphereGeometry(0.0046, 10, 10), matFaceSkin);
+        earTragus.scale.set(0.68, 1.18, 0.78);
+        earTragus.position.set(es * 0.0048, -0.003, 0.0105);
         earGroup.add(earTragus);
 
-        // Soft rounded earlobe at the bottom
-        const earLobe = new THREE.Mesh(new THREE.SphereGeometry(0.0072, 12, 12), matSkin);
-        earLobe.scale.set(0.56, 1.08, 0.85);
-        earLobe.position.set(es * 0.0025, -0.020, -0.002);
+        const earLobe = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 12, 12), matFaceSkin);
+        earLobe.scale.set(0.60, 1.12, 0.90);
+        earLobe.position.set(es * 0.003, -0.023, -0.002);
         earGroup.add(earLobe);
       }
 
-      // Sculpted layered salt-and-pepper moustache following the upper lip
-      const moustacheGroup = new THREE.Group();
-      moustacheGroup.position.set(0, -0.028, 0.107);
-      headGroup.add(moustacheGroup);
-
-      for (const ms of [-1, 1]) {
-        const stacheCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 0.002, 0.005),
-          new THREE.Vector3(ms * 0.013, 0.001, 0.004),
-          new THREE.Vector3(ms * 0.025, -0.004, -0.003),
-          new THREE.Vector3(ms * 0.034, -0.011, -0.014),
-        ]);
-        const stacheGeo = new THREE.TubeGeometry(stacheCurve, 14, 0.0062, 8, false);
-        const stPos = stacheGeo.attributes.position;
-        const stCenter = new THREE.Vector3();
-        const stVert = new THREE.Vector3();
-        for (let i = 0; i <= 14; i++) {
-          const t = i / 14;
-          stacheCurve.getPointAt(t, stCenter);
-          const taper = THREE.MathUtils.lerp(1.08, 0.36, t);
-          for (let j = 0; j <= 8; j++) {
-            const idx = i * 9 + j;
-            stVert.fromBufferAttribute(stPos, idx).sub(stCenter).multiplyScalar(taper).add(stCenter);
-            stPos.setXYZ(idx, stVert.x, stVert.y, stVert.z);
-          }
-        }
-        stacheGeo.computeVertexNormals();
-        const stacheWing = new THREE.Mesh(stacheGeo, matHair);
-        moustacheGroup.add(stacheWing);
-      }
-
-      // Natural upper and lower lips framing the mouth opening on the sculpted lower face
       const matLip = new THREE.MeshStandardMaterial({
         color: '#5C3022',
         roughness: 0.58,
       });
+
+      const Z_ANATOMY_ASSET_URLS = {
+        head: 'https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/main/exports/head.glb',
+        torso: 'https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/main/exports/torso.glb',
+        hand: 'https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/main/exports/hand.glb',
+        leg: 'https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/main/exports/leg.glb',
+      };
+
+      const gltfLoader = typeof THREE.GLTFLoader === 'function' ? new THREE.GLTFLoader() : null;
+
+      function normalizeZAnatomyPart(rootObj, targetSize, materialOverride) {
+        const box = new THREE.Box3().setFromObject(rootObj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scaleFactor = targetSize / maxDim;
+        rootObj.scale.multiplyScalar(scaleFactor);
+
+        rootObj.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            if (materialOverride) {
+              child.material = materialOverride;
+            }
+          }
+        });
+
+        const updatedBox = new THREE.Box3().setFromObject(rootObj);
+        const updatedCenter = new THREE.Vector3();
+        updatedBox.getCenter(updatedCenter);
+        rootObj.position.sub(updatedCenter);
+
+        const wrapper = new THREE.Group();
+        wrapper.add(rootObj);
+        return wrapper;
+      }
+
+      function attachZAnatomyModel(partKey, targetGroup, targetSize, materialOverride, fallbackMeshesToHide = []) {
+        const url = Z_ANATOMY_ASSET_URLS[partKey];
+        if (!gltfLoader || !url || !targetGroup) return;
+
+        gltfLoader.load(
+          url,
+          (gltf) => {
+            try {
+              const sourceScene = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+              if (!sourceScene) return;
+              const normalized = normalizeZAnatomyPart(sourceScene, targetSize, materialOverride);
+              for (const mesh of fallbackMeshesToHide) {
+                if (mesh) mesh.visible = false;
+              }
+              targetGroup.add(normalized);
+            } catch (_) {}
+          },
+          undefined,
+          () => {}
+        );
+      }
+
+      attachZAnatomyModel('head', headGroup, 0.23, matFaceSkin, [cranium]);
       const upperLip = new THREE.Mesh(new THREE.SphereGeometry(0.017, 14, 10), matLip);
       upperLip.scale.set(1.22, 0.34, 0.58);
       upperLip.position.set(0, -0.038, 0.103);
       headGroup.add(upperLip);
+
+      // Sculpted silver-white moustache along the upper lip with subtle upward tip sweep
+      const mustacheGroup = new THREE.Group();
+      mustacheGroup.position.set(0, -0.0335, 0.106);
+      headGroup.add(mustacheGroup);
+
+      for (const ms of [-1, 1]) {
+        const stacheCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(ms * 0.001, -0.001, 0.002),
+          new THREE.Vector3(ms * 0.013, -0.0025, 0.001),
+          new THREE.Vector3(ms * 0.025, -0.0035, -0.005),
+          new THREE.Vector3(ms * 0.035, -0.001, -0.013),
+        ]);
+        const stacheSegs = 18;
+        const stacheRadSegs = 10;
+        const stacheGeo = new THREE.TubeGeometry(stacheCurve, stacheSegs, 0.0052, stacheRadSegs, false);
+        const stPos = stacheGeo.attributes.position;
+        const stCenter = new THREE.Vector3();
+        const stVert = new THREE.Vector3();
+
+        for (let i = 0; i <= stacheSegs; i++) {
+          const t = i / stacheSegs;
+          stacheCurve.getPointAt(t, stCenter);
+          const taper =
+            t < 0.25
+              ? THREE.MathUtils.lerp(0.62, 1.15, t / 0.25)
+              : THREE.MathUtils.lerp(1.15, 0.16, (t - 0.25) / 0.75);
+
+          for (let j = 0; j <= stacheRadSegs; j++) {
+            const idx = i * (stacheRadSegs + 1) + j;
+            stVert.fromBufferAttribute(stPos, idx).sub(stCenter);
+            stVert.x *= taper;
+            stVert.y *= taper * 0.78;
+            stVert.z *= taper * 0.85;
+            stVert.add(stCenter);
+            stPos.setXYZ(idx, stVert.x, stVert.y, stVert.z);
+          }
+        }
+        stacheGeo.computeVertexNormals();
+
+        const stacheSide = new THREE.Mesh(stacheGeo, matSilverBrow);
+        stacheSide.castShadow = true;
+        mustacheGroup.add(stacheSide);
+      }
 
       const lowerLip = new THREE.Mesh(new THREE.SphereGeometry(0.015, 14, 10), matLip);
       lowerLip.scale.set(1.12, 0.38, 0.56);
@@ -2382,122 +3092,256 @@
       mouthMesh.position.set(0, -0.044, 0.1025);
       headGroup.add(mouthMesh);
 
-      // Scalp-only silver-grey hair cap contoured cleanly above the forehead, temples, and nape
       const hairGroup = new THREE.Group();
       headGroup.add(hairGroup);
 
+      // Crimson bandhani turban texture & wrapped crown matching the reference portrait
+      const bandhaniTex = makeNoiseCanvas(512, (ctx, s) => {
+        ctx.fillStyle = '#B91C1C';
+        ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 26) {
+          ctx.fillStyle = y % 52 === 0 ? 'rgba(127, 29, 29, 0.36)' : 'rgba(220, 38, 38, 0.24)';
+          ctx.fillRect(0, y, s, 13);
+        }
+        ctx.fillStyle = '#F8FAFC';
+        for (let i = 0; i < 420; i++) {
+          const dx = Math.random() * s;
+          const dy = Math.random() * s;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 2.2 + Math.random() * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      bandhaniTex.repeat.set(3, 2);
+
+      const matBandhaniTurban = new THREE.MeshStandardMaterial({
+        map: bandhaniTex,
+        bumpMap: fabricBumpTex,
+        bumpScale: 0.008,
+        roughness: 0.84,
+      });
+
+      const turbanGroup = new THREE.Group();
+      turbanGroup.position.set(0, 0.076, -0.014);
+      turbanGroup.rotation.x = -0.24;
+      turbanGroup.rotation.z = -0.08;
+      headGroup.add(turbanGroup);
+
+      const turbanCrown = new THREE.Mesh(
+        new THREE.SphereGeometry(0.116, 28, 22),
+        matBandhaniTurban
+      );
+      turbanCrown.scale.set(1.06, 0.78, 1.08);
+      turbanCrown.position.set(0, 0.012, 0);
+      turbanCrown.castShadow = true;
+      turbanGroup.add(turbanCrown);
+
+      for (let w = -2; w <= 2; w++) {
+        const wrapCoil = new THREE.Mesh(
+          new THREE.TorusGeometry(0.114 - Math.abs(w) * 0.005, 0.022, 12, 28),
+          matBandhaniTurban
+        );
+        wrapCoil.rotation.x = Math.PI / 2 + w * 0.14;
+        wrapCoil.rotation.y = w * 0.09;
+        wrapCoil.position.set(0, 0.006 + w * 0.017, w * 0.004);
+        wrapCoil.castShadow = true;
+        turbanGroup.add(wrapCoil);
+      }
+
       const hairCap = new THREE.Mesh(
         new THREE.SphereGeometry(0.1065, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.48),
-        matHair
+        matSilverBrow
       );
       hairCap.scale.set(0.93, 1.08, 0.99);
       hairCap.rotation.x = -0.34;
       hairCap.position.set(0, 0.014, -0.012);
-      hairCap.castShadow = true;
+      hairCap.visible = false;
       hairGroup.add(hairCap);
 
-      // Subtle crown hair volume strictly on top of the scalp
       const crownHair = new THREE.Mesh(
         new THREE.SphereGeometry(0.084, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.55),
-        matHair
+        matSilverBrow
       );
       crownHair.scale.set(0.94, 0.52, 1.02);
       crownHair.position.set(0, 0.078, -0.008);
       crownHair.rotation.x = -0.08;
-      crownHair.castShadow = true;
+      crownHair.visible = false;
       hairGroup.add(crownHair);
 
-      // Occipital scalp coverage at the back of the head above the nape
       const backHair = new THREE.Mesh(
         new THREE.SphereGeometry(0.103, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.48),
-        matHair
+        matSilverBrow
       );
       backHair.scale.set(0.92, 1.02, 0.97);
       backHair.rotation.x = -1.25;
       backHair.position.set(0, 0.004, -0.014);
-      backHair.castShadow = true;
+      backHair.visible = false;
       hairGroup.add(backHair);
 
-      for (const hs of [-1, 1]) {
-        const templeHair = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 12), matHair);
-        templeHair.scale.set(0.38, 1.05, 1.05);
-        templeHair.position.set(hs * 0.088, 0.042, 0.002);
-        hairGroup.add(templeHair);
-      }
-
       // ---------------------------------------------------------------------
-      // 10. PULSE OXIMETER OLED & FULLY VISIBLE ARTICULATED HANDS
+      // 10. MEDICAL PULSE OXIMETER OLED & ARTICULATED HANDS
       // ---------------------------------------------------------------------
       const oxScreenCanvas = document.createElement('canvas');
-      oxScreenCanvas.width = 360;
-      oxScreenCanvas.height = 220;
+      oxScreenCanvas.width = 480;
+      oxScreenCanvas.height = 300;
       const oxCtx = oxScreenCanvas.getContext('2d');
       const oxScreenTex = new THREE.CanvasTexture(oxScreenCanvas);
       oxScreenTex.anisotropy = 8;
 
-      function renderOximeterOled(pulsePhase = 0) {
-        oxCtx.fillStyle = '#030B14';
-        oxCtx.fillRect(0, 0, 360, 220);
+      const oxPlethBuffer = new Array(52).fill(0);
+      let oxLastSamplePhase = 0;
+
+      /**
+       * Renders a realistic dual-color medical fingertip pulse oximeter OLED UI
+       * with a scrolling PPG plethysmograph waveform, Perfusion Index, and settling values.
+       */
+      function renderOximeterOled(pulsePhase = 0, spo2Display = 89, bpmDisplay = 104, piDisplay = '3.4') {
+        const w = oxScreenCanvas.width;
+        const h = oxScreenCanvas.height;
+
+        oxCtx.fillStyle = '#02070D';
+        oxCtx.fillRect(0, 0, w, h);
+
+        oxCtx.strokeStyle = '#1E293B';
+        oxCtx.lineWidth = 5;
+        oxCtx.beginPath();
+        oxCtx.roundRect(4, 4, w - 8, h - 8, 18);
+        oxCtx.stroke();
+
+        oxCtx.fillStyle = '#0B1622';
+        oxCtx.fillRect(10, 10, w - 20, 34);
+
+        oxCtx.font = '700 17px JetBrains Mono, monospace';
+        oxCtx.fillStyle = '#38BDF8';
+        oxCtx.textAlign = 'left';
+        oxCtx.fillText('PI ' + piDisplay + '%', 20, 33);
+
+        oxCtx.fillStyle = '#94A3B8';
+        oxCtx.textAlign = 'center';
+        oxCtx.fillText('SPO2 MONITOR', w / 2, 33);
+
+        oxCtx.strokeStyle = '#4ADE80';
+        oxCtx.lineWidth = 2.5;
+        oxCtx.strokeRect(w - 56, 18, 32, 16);
+        oxCtx.fillStyle = '#4ADE80';
+        oxCtx.fillRect(w - 24, 22, 4, 8);
+        oxCtx.fillRect(w - 53, 21, 24, 10);
+
+        oxCtx.font = '800 22px Inter, sans-serif';
+        oxCtx.fillStyle = '#38BDF8';
+        oxCtx.textAlign = 'left';
+        oxCtx.fillText('%SpO₂', 22, 74);
+
+        oxCtx.font = '800 104px JetBrains Mono, monospace';
+        oxCtx.fillStyle = spo2Display <= 91 ? '#38BDF8' : '#7DD3FC';
+        oxCtx.fillText(String(spo2Display), 18, 168);
+
+        oxCtx.font = '800 22px Inter, sans-serif';
+        oxCtx.fillStyle = '#FB7185';
+        oxCtx.fillText('PR bpm', 262, 74);
+
+        const beatBeat = Math.pow(Math.max(0, Math.sin(pulsePhase)), 6);
+        const heartScale = 1 + beatBeat * 0.28;
+        oxCtx.save();
+        oxCtx.translate(362, 66);
+        oxCtx.scale(heartScale, heartScale);
+        oxCtx.fillStyle = '#F43F5E';
+        oxCtx.beginPath();
+        oxCtx.arc(-4, -2, 4.5, 0, Math.PI * 2);
+        oxCtx.arc(4, -2, 4.5, 0, Math.PI * 2);
+        oxCtx.lineTo(0, 8);
+        oxCtx.closePath();
+        oxCtx.fill();
+        oxCtx.restore();
+
+        oxCtx.font = '800 78px JetBrains Mono, monospace';
+        oxCtx.fillStyle = '#FFE4E6';
+        oxCtx.fillText(String(bpmDisplay), 258, 154);
+
+        const barX = w - 34;
+        const barTop = 58;
+        const barSegs = 10;
+        const activeSegs = Math.max(1, Math.round((0.35 + beatBeat * 0.65) * barSegs));
+        for (let s = 0; s < barSegs; s++) {
+          const segIdxFromBottom = barSegs - 1 - s;
+          const isLit = segIdxFromBottom < activeSegs;
+          oxCtx.fillStyle = isLit
+            ? segIdxFromBottom > 7
+              ? '#F43F5E'
+              : '#2DD4BF'
+            : '#132232';
+          oxCtx.fillRect(barX, barTop + s * 11, 16, 8);
+        }
+
+        const waveTop = 186;
+        const waveH = 96;
+        oxCtx.fillStyle = '#06101A';
+        oxCtx.beginPath();
+        oxCtx.roundRect(16, waveTop, w - 32, waveH, 12);
+        oxCtx.fill();
+
+        if (pulsePhase - oxLastSamplePhase >= 0.24) {
+          oxLastSamplePhase = pulsePhase;
+          const cyc = (pulsePhase % (Math.PI * 2)) / (Math.PI * 2);
+          const systolic = Math.exp(-Math.pow((cyc - 0.22) / 0.085, 2)) * 1.0;
+          const dicrotic = Math.exp(-Math.pow((cyc - 0.44) / 0.11, 2)) * 0.36;
+          oxPlethBuffer.push(systolic + dicrotic);
+          oxPlethBuffer.shift();
+        }
 
         oxCtx.strokeStyle = '#38BDF8';
-        oxCtx.lineWidth = 6;
-        oxCtx.strokeRect(6, 6, 348, 208);
-
-        oxCtx.font = '700 28px Inter, sans-serif';
-        oxCtx.fillStyle = '#38BDF8';
-        oxCtx.fillText('%SpO₂', 24, 48);
-
-        oxCtx.font = '800 94px JetBrains Mono, monospace';
-        oxCtx.fillStyle = '#FFFFFF';
-        oxCtx.fillText('89', 22, 146);
-
-        oxCtx.font = '700 24px Inter, sans-serif';
-        oxCtx.fillStyle = '#F87171';
-        oxCtx.fillText('PR bpm', 222, 48);
-
-        oxCtx.font = '800 62px JetBrains Mono, monospace';
-        oxCtx.fillStyle = '#FCA5A5';
-        oxCtx.fillText('104', 214, 126);
-
-        const barW = 180 + Math.sin(pulsePhase) * 90;
-        oxCtx.fillStyle = '#1E293B';
-        oxCtx.fillRect(24, 174, 312, 22);
-        oxCtx.fillStyle = '#2DD4BF';
-        oxCtx.fillRect(24, 174, Math.max(40, barW), 22);
+        oxCtx.lineWidth = 4.2;
+        oxCtx.lineJoin = 'round';
+        oxCtx.lineCap = 'round';
+        oxCtx.beginPath();
+        for (let i = 0; i < oxPlethBuffer.length; i++) {
+          const px = 26 + (i / (oxPlethBuffer.length - 1)) * (w - 52);
+          const py = waveTop + waveH - 14 - oxPlethBuffer[i] * (waveH - 26);
+          if (i === 0) oxCtx.moveTo(px, py);
+          else oxCtx.lineTo(px, py);
+        }
+        oxCtx.stroke();
 
         oxScreenTex.needsUpdate = true;
       }
-      renderOximeterOled(0);
+      renderOximeterOled(0, 94, 92, '3.1');
 
       let oximeterPortAnchor = null;
+      const handMotionRigs = [];
 
       for (const side of [-1, 1]) {
         const shoulderGroup = new THREE.Group();
-        shoulderGroup.position.set(side * 0.148, 0.442, 0.012);
+        shoulderGroup.position.set(side * 0.132, 0.442, 0.012);
         torsoGroup.add(shoulderGroup);
 
-        const deltoidCap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 22, 18), matKurta);
-        deltoidCap.scale.set(1.12, 0.96, 0.94);
-        deltoidCap.position.set(side * 0.018, 0.004, 0.004);
+        const deltoidCap = new THREE.Mesh(new THREE.SphereGeometry(0.058, 22, 18), matKurta);
+        deltoidCap.scale.set(1.04, 0.92, 0.88);
+        deltoidCap.position.set(side * 0.014, 0.004, 0.004);
         deltoidCap.castShadow = true;
         deltoidCap.receiveShadow = true;
         shoulderGroup.add(deltoidCap);
 
         const trapBridge = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.044, 0.064, 0.095, 18),
+          new THREE.CylinderGeometry(0.038, 0.056, 0.088, 18),
           matKurta
         );
         trapBridge.rotation.z = side * 1.12;
         trapBridge.rotation.y = side * -0.15;
-        trapBridge.position.set(side * -0.024, 0.032, -0.002);
+        trapBridge.position.set(side * -0.020, 0.032, -0.002);
         trapBridge.castShadow = true;
         shoulderGroup.add(trapBridge);
 
-        const shoulderOrigin = new THREE.Vector3(side * 0.006, 0.004, 0.0);
-        const deltoidMid = new THREE.Vector3(side * 0.046, -0.048, 0.018);
-        const upperMid = new THREE.Vector3(side * 0.066, -0.112, 0.042);
-        const elbowPos = new THREE.Vector3(side * 0.088, -0.214, 0.092);
-        const wristPos = new THREE.Vector3(side * 0.056, -0.258, 0.318);
+        const shoulderOrigin = new THREE.Vector3(side * 0.005, 0.004, 0.0);
+        const deltoidMid = new THREE.Vector3(side * 0.038, -0.048, 0.016);
+        const upperMid = new THREE.Vector3(side * 0.056, -0.112, 0.038);
+        const elbowPos =
+          side === 1
+            ? new THREE.Vector3(side * 0.068, -0.228, 0.078)
+            : new THREE.Vector3(side * 0.080, -0.216, 0.090);
+        const wristPos =
+          side === 1
+            ? new THREE.Vector3(0.012, -0.292, 0.244)
+            : new THREE.Vector3(side * 0.018, -0.268, 0.276);
 
         const sleeveEndPos = new THREE.Vector3().lerpVectors(upperMid, elbowPos, 0.78);
         const sleeveCurve = new THREE.CatmullRomCurve3(
@@ -2508,7 +3352,7 @@
 
         const sleeveSegs = 32;
         const sleeveRadSegs = 22;
-        const sleeveGeo = new THREE.TubeGeometry(sleeveCurve, sleeveSegs, 0.058, sleeveRadSegs, false);
+        const sleeveGeo = new THREE.TubeGeometry(sleeveCurve, sleeveSegs, 0.050, sleeveRadSegs, false);
         const sPos = sleeveGeo.attributes.position;
         const sCenter = new THREE.Vector3();
         const sVert = new THREE.Vector3();
@@ -2516,14 +3360,14 @@
           const t = i / sleeveSegs;
           sleeveCurve.getPointAt(t, sCenter);
           let radScale = t < 0.35
-            ? THREE.MathUtils.lerp(1.14, 0.90, t / 0.35)
-            : THREE.MathUtils.lerp(0.90, 0.78, (t - 0.35) / 0.65);
-          if (t > 0.92) radScale += 0.022;
+            ? THREE.MathUtils.lerp(1.10, 0.88, t / 0.35)
+            : THREE.MathUtils.lerp(0.88, 0.76, (t - 0.35) / 0.65);
+          if (t > 0.92) radScale += 0.018;
           for (let j = 0; j <= sleeveRadSegs; j++) {
             const idx = i * (sleeveRadSegs + 1) + j;
             sVert.fromBufferAttribute(sPos, idx).sub(sCenter);
             sVert.x *= radScale;
-            sVert.y *= radScale * 0.95;
+            sVert.y *= radScale * 0.94;
             sVert.z *= radScale;
             sVert.add(sCenter);
             sPos.setXYZ(idx, sVert.x, sVert.y, sVert.z);
@@ -2535,14 +3379,13 @@
         sleeveMesh.receiveShadow = true;
         shoulderGroup.add(sleeveMesh);
 
-        // Stitched rolled sleeve cuff band at forearm
         const cuffTangent = sleeveCurve.getTangentAt(1.0).normalize();
         const cuffQuat = new THREE.Quaternion().setFromUnitVectors(
           new THREE.Vector3(0, 1, 0),
           cuffTangent
         );
         const sleeveCuff = new THREE.Mesh(
-          new THREE.TorusGeometry(0.046, 0.0045, 10, 22),
+          new THREE.TorusGeometry(0.039, 0.004, 10, 22),
           matKurta
         );
         sleeveCuff.position.copy(sleeveEndPos);
@@ -2561,7 +3404,7 @@
 
         const armSegs = 40;
         const armRadSegs = 22;
-        const armGeo = new THREE.TubeGeometry(armCurve, armSegs, 0.038, armRadSegs, false);
+        const armGeo = new THREE.TubeGeometry(armCurve, armSegs, 0.032, armRadSegs, false);
         const aPos = armGeo.attributes.position;
         const aCenter = new THREE.Vector3();
         const aVert = new THREE.Vector3();
@@ -2606,30 +3449,38 @@
         const handGroup = new THREE.Group();
         handGroup.position.copy(wristPos);
         handGroup.quaternion.copy(handQuat);
-        handGroup.rotateZ(side * -0.18);
+        const handBasePitch = side === 1 ? -0.22 : 0.14;
+        const handBaseRoll = side === 1 ? 0.26 : -0.26;
+        if (side === 1) {
+          handGroup.rotateX(handBasePitch);
+          handGroup.rotateZ(handBaseRoll);
+        } else {
+          handGroup.rotateZ(handBaseRoll);
+          handGroup.rotateX(handBasePitch);
+        }
         shoulderGroup.add(handGroup);
 
-        const wristMesh = new THREE.Mesh(new THREE.SphereGeometry(0.023, 18, 16), matSkin);
-        wristMesh.scale.set(1.14, 0.68, 1.15);
+        const wristMesh = new THREE.Mesh(new THREE.SphereGeometry(0.0235, 18, 16), matSkin);
+        wristMesh.scale.set(1.16, 0.66, 1.15);
         handGroup.add(wristMesh);
 
-        const palmLen = 0.082;
+        const palmLen = 0.086;
         const palmShape = new THREE.Shape();
-        palmShape.moveTo(-0.023, 0.0);
-        palmShape.bezierCurveTo(-0.032, palmLen * 0.25, -0.037, palmLen * 0.58, -0.033, palmLen * 0.94);
-        palmShape.quadraticCurveTo(0.0, palmLen * 1.04, 0.032, palmLen * 0.90);
-        palmShape.bezierCurveTo(0.036, palmLen * 0.55, 0.031, palmLen * 0.22, 0.023, 0.0);
+        palmShape.moveTo(-0.025, 0.0);
+        palmShape.bezierCurveTo(-0.035, palmLen * 0.25, -0.039, palmLen * 0.58, -0.035, palmLen * 0.94);
+        palmShape.quadraticCurveTo(0.0, palmLen * 1.04, 0.034, palmLen * 0.90);
+        palmShape.bezierCurveTo(0.038, palmLen * 0.55, 0.033, palmLen * 0.22, 0.025, 0.0);
         palmShape.closePath();
 
         const palmGeo = new THREE.ExtrudeGeometry(palmShape, {
-          depth: 0.010,
+          depth: 0.0095,
           bevelEnabled: true,
-          bevelThickness: 0.0055,
+          bevelThickness: 0.0052,
           bevelSize: 0.0045,
           bevelSegments: 5,
         });
         palmGeo.rotateX(Math.PI / 2);
-        palmGeo.translate(0, 0.005, 0.003);
+        palmGeo.translate(0, 0.0048, 0.003);
 
         const pPos = palmGeo.attributes.position;
         for (let i = 0; i < pPos.count; i++) {
@@ -2637,8 +3488,8 @@
           const py = pPos.getY(i);
           const pz = pPos.getZ(i);
           const zNorm = THREE.MathUtils.clamp(pz / palmLen, 0, 1);
-          const archLift = (1 - Math.min(1, (px / 0.036) * (px / 0.036))) * 0.0038 * Math.sin(zNorm * Math.PI);
-          const thicknessTaper = THREE.MathUtils.lerp(1.06, 0.78, zNorm);
+          const archLift = (1 - Math.min(1, (px / 0.038) * (px / 0.038))) * 0.0034 * Math.sin(zNorm * Math.PI);
+          const thicknessTaper = THREE.MathUtils.lerp(1.05, 0.76, zNorm);
           pPos.setY(i, py * thicknessTaper + archLift);
         }
         palmGeo.computeVertexNormals();
@@ -2648,39 +3499,45 @@
         palm.receiveShadow = true;
         handGroup.add(palm);
 
-        const metacarpalX = [-side * 0.024, -side * 0.008, side * 0.0085, side * 0.023];
+        const metacarpalX = [-side * 0.0255, -side * 0.0088, side * 0.0088, side * 0.0245];
         for (let m = 0; m < 4; m++) {
-          const tendon = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.0034, 0.0042, 0.056, 10),
-            matSkin
-          );
+          const tendonGeo = new THREE.CylinderGeometry(0.0017, 0.0028, 0.054, 10);
+          const tendon = new THREE.Mesh(tendonGeo, matSkin);
           tendon.rotation.x = Math.PI / 2;
-          tendon.scale.set(1.1, 1.0, 0.55);
-          tendon.position.set(metacarpalX[m], 0.0082, 0.046);
+          tendon.scale.set(1.28, 1.0, 0.30);
+          tendon.position.set(metacarpalX[m], 0.0066, 0.046);
           handGroup.add(tendon);
         }
 
-        const thenarPad = new THREE.Mesh(new THREE.SphereGeometry(0.017, 16, 14), matSkin);
-        thenarPad.scale.set(0.88, 0.58, 1.48);
-        thenarPad.position.set(-side * 0.021, -0.0045, 0.032);
+        const thenarPad = new THREE.Mesh(new THREE.SphereGeometry(0.0175, 16, 14), matSkin);
+        thenarPad.scale.set(0.88, 0.56, 1.50);
+        thenarPad.position.set(-side * 0.022, -0.0045, 0.032);
         handGroup.add(thenarPad);
 
-        const hypoPad = new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 12), matSkin);
-        hypoPad.scale.set(0.76, 0.56, 1.55);
-        hypoPad.position.set(side * 0.022, -0.004, 0.038);
+        const hypoPad = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 14, 12), matSkin);
+        hypoPad.scale.set(0.76, 0.54, 1.55);
+        hypoPad.position.set(side * 0.023, -0.004, 0.038);
         handGroup.add(hypoPad);
 
+        // Thumb angled outward & gently curved along the reference hand silhouette
         const thumbCmc = new THREE.Group();
-        thumbCmc.position.set(-side * 0.031, -0.004, 0.026);
-        thumbCmc.rotation.y = -side * 0.56;
-        thumbCmc.rotation.x = 0.16;
+        thumbCmc.position.set(-side * 0.033, -0.0025, 0.026);
+        thumbCmc.rotation.y = -side * 0.68;
+        thumbCmc.rotation.x = 0.11;
         handGroup.add(thumbCmc);
 
-        const thumbProxLen = 0.030;
-        const thumbProx = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.0086, 0.0102, thumbProxLen, 12),
-          matSkin
-        );
+        const thumbProxLen = 0.033;
+        const thumbProxGeo = new THREE.CylinderGeometry(0.0086, 0.0108, thumbProxLen, 16, 8);
+        const tpPos = thumbProxGeo.attributes.position;
+        for (let i = 0; i < tpPos.count; i++) {
+          const py = tpPos.getY(i);
+          const tNorm = THREE.MathUtils.clamp((py + thumbProxLen / 2) / thumbProxLen, 0, 1);
+          const padBulge = Math.sin(tNorm * Math.PI) * 0.0011;
+          tpPos.setX(i, tpPos.getX(i) * (1.0 + padBulge * 6.0));
+          tpPos.setZ(i, tpPos.getZ(i) * (0.85 + padBulge * 5.0));
+        }
+        thumbProxGeo.computeVertexNormals();
+        const thumbProx = new THREE.Mesh(thumbProxGeo, matSkin);
         thumbProx.rotation.x = Math.PI / 2;
         thumbProx.position.set(0, 0, thumbProxLen / 2);
         thumbProx.castShadow = true;
@@ -2688,190 +3545,260 @@
 
         const thumbIp = new THREE.Group();
         thumbIp.position.set(0, 0, thumbProxLen);
-        thumbIp.rotation.y = side * 0.24;
-        thumbIp.rotation.x = 0.14;
+        thumbIp.rotation.y = side * 0.16;
+        thumbIp.rotation.x = 0.12;
         thumbCmc.add(thumbIp);
 
-        const thumbKnuckle = new THREE.Mesh(new THREE.SphereGeometry(0.0086, 10, 10), matSkin);
+        const thumbKnuckle = new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 12), matSkin);
+        thumbKnuckle.scale.set(1.06, 0.86, 1.05);
         thumbIp.add(thumbKnuckle);
 
-        const thumbDistLen = 0.024;
-        const thumbDist = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.0072, 0.0085, thumbDistLen, 12),
-          matSkin
-        );
+        const thumbDistLen = 0.026;
+        const thumbDistGeo = new THREE.CylinderGeometry(0.0072, 0.0086, thumbDistLen, 16, 8);
+        const tdPos = thumbDistGeo.attributes.position;
+        for (let i = 0; i < tdPos.count; i++) {
+          const py = tdPos.getY(i);
+          const tNorm = THREE.MathUtils.clamp((py + thumbDistLen / 2) / thumbDistLen, 0, 1);
+          const palmarCurve = tNorm > 0.35 && py < 0 ? -Math.sin(((tNorm - 0.35) / 0.65) * Math.PI) * 0.0009 : 0;
+          tdPos.setX(i, tdPos.getX(i) * 1.04);
+          tdPos.setY(i, py + palmarCurve);
+          tdPos.setZ(i, tdPos.getZ(i) * 0.86);
+        }
+        thumbDistGeo.computeVertexNormals();
+        const thumbDist = new THREE.Mesh(thumbDistGeo, matSkin);
         thumbDist.rotation.x = Math.PI / 2;
         thumbDist.position.set(0, 0, thumbDistLen / 2);
         thumbDist.castShadow = true;
         thumbIp.add(thumbDist);
 
-        const thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.0072, 10, 10), matSkin);
-        thumbTip.position.set(0, 0, thumbDistLen);
+        const thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.0074, 14, 12), matSkin);
+        thumbTip.scale.set(1.04, 0.80, 1.18);
+        thumbTip.position.set(0, -0.0006, thumbDistLen);
         thumbIp.add(thumbTip);
 
         const matNail = new THREE.MeshStandardMaterial({
           color: '#D8A488',
-          roughness: 0.36,
-          metalness: 0.04,
+          roughness: 0.34,
+          metalness: 0.03,
         });
 
+        const thumbNail = new THREE.Mesh(
+          new THREE.BoxGeometry(0.0105, 0.0014, 0.0125),
+          matNail
+        );
+        thumbNail.position.set(0, 0.0061, thumbDistLen * 0.64);
+        thumbNail.rotation.x = -0.08;
+        thumbIp.add(thumbNail);
+
+        // Reference proportions: elongated fingers with slight natural splay and soft progressive curl
         const fingerSpecs = [
           {
             name: 'index',
-            x: -side * 0.026,
-            z: 0.086,
-            splay: -side * 0.04,
-            segs: [0.032, 0.022, 0.018],
-            r: 0.0082,
-            curl: [0.05, 0.06, 0.04],
+            x: -side * 0.0275,
+            z: 0.089,
+            splay: -side * 0.085,
+            segs: [0.037, 0.025, 0.020],
+            r: 0.0080,
+            curl: [0.08, 0.14, 0.10],
           },
           {
             name: 'middle',
-            x: -side * 0.0085,
-            z: 0.088,
-            splay: 0.0,
-            segs: [0.036, 0.025, 0.019],
-            r: 0.0085,
-            curl: [0.16, 0.22, 0.14],
+            x: -side * 0.0092,
+            z: 0.092,
+            splay: -side * 0.018,
+            segs: [0.042, 0.028, 0.022],
+            r: 0.0084,
+            curl: [0.11, 0.18, 0.12],
           },
           {
             name: 'ring',
-            x: side * 0.009,
-            z: 0.086,
-            splay: side * 0.035,
-            segs: [0.033, 0.023, 0.018],
-            r: 0.0080,
-            curl: [0.22, 0.28, 0.18],
+            x: side * 0.0095,
+            z: 0.090,
+            splay: side * 0.048,
+            segs: [0.038, 0.025, 0.020],
+            r: 0.0079,
+            curl: [0.14, 0.22, 0.15],
           },
           {
             name: 'pinky',
-            x: side * 0.0255,
-            z: 0.082,
-            splay: side * 0.075,
-            segs: [0.025, 0.017, 0.015],
-            r: 0.0070,
-            curl: [0.28, 0.32, 0.20],
+            x: side * 0.027,
+            z: 0.085,
+            splay: side * 0.115,
+            segs: [0.029, 0.019, 0.017],
+            r: 0.0068,
+            curl: [0.18, 0.26, 0.18],
           },
         ];
 
-        for (const f of fingerSpecs) {
-          const isOximeterFinger = side === -1 && f.name === 'index';
-          const curls = isOximeterFinger ? [0.03, 0.03, 0.02] : f.name === 'index' ? [0.14, 0.18, 0.12] : f.curl;
+        /**
+         * Builds a sculpted phalanx segment with subtle palmar pad fullness and slight dorsal flattening.
+         */
+        function createSculptedPhalanx(rTop, rBot, segLen) {
+          const geo = new THREE.CylinderGeometry(rTop, rBot, segLen, 16, 8);
+          const pos = geo.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const px = pos.getX(i);
+            const py = pos.getY(i);
+            const pz = pos.getZ(i);
+            const yNorm = THREE.MathUtils.clamp((py + segLen / 2) / segLen, 0, 1);
+            const padEnv = Math.sin(yNorm * Math.PI);
+            const palmarBulge = pz < 0 ? -padEnv * 0.00085 : 0;
+            const dorsalFlatten = pz > 0 ? 0.86 : 0.95;
+            pos.setXYZ(i, px * (1.02 + padEnv * 0.035), py + palmarBulge, pz * dorsalFlatten);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }
 
-          const mcpGroup = new THREE.Group();
-          mcpGroup.position.set(f.x, 0.0, f.z);
-          mcpGroup.rotation.y = f.splay;
-          mcpGroup.rotation.x = curls[0];
-          handGroup.add(mcpGroup);
+      const fingerMotionJoints = [];
 
-          const mcpKnuckle = new THREE.Mesh(new THREE.SphereGeometry(f.r * 1.04, 12, 12), matSkin);
-          mcpGroup.add(mcpKnuckle);
+      for (const f of fingerSpecs) {
+        const isOximeterFinger = side === -1 && f.name === 'index';
+        const curls = isOximeterFinger ? [0.04, 0.06, 0.04] : f.curl;
 
-          const r1Top = f.r * 0.90;
-          const seg1 = new THREE.Mesh(
-            new THREE.CylinderGeometry(r1Top, f.r, f.segs[0], 12),
-            matSkin
-          );
-          seg1.rotation.x = Math.PI / 2;
-          seg1.position.set(0, 0, f.segs[0] / 2);
-          seg1.castShadow = true;
-          mcpGroup.add(seg1);
+        const mcpGroup = new THREE.Group();
+        mcpGroup.position.set(f.x, 0.0, f.z);
+        mcpGroup.rotation.y = f.splay;
+        mcpGroup.rotation.x = curls[0];
+        handGroup.add(mcpGroup);
 
-          const pipGroup = new THREE.Group();
-          pipGroup.position.set(0, 0, f.segs[0]);
-          pipGroup.rotation.x = curls[1];
-          mcpGroup.add(pipGroup);
+        const mcpKnuckle = new THREE.Mesh(new THREE.SphereGeometry(f.r * 1.05, 14, 12), matSkin);
+        mcpKnuckle.scale.set(1.06, 0.84, 1.04);
+        mcpGroup.add(mcpKnuckle);
 
-          const pipKnuckle = new THREE.Mesh(new THREE.SphereGeometry(r1Top * 1.03, 10, 10), matSkin);
-          pipGroup.add(pipKnuckle);
+        const r1Top = f.r * 0.88;
+        const seg1 = new THREE.Mesh(createSculptedPhalanx(r1Top, f.r, f.segs[0]), matSkin);
+        seg1.rotation.x = Math.PI / 2;
+        seg1.position.set(0, 0, f.segs[0] / 2);
+        seg1.castShadow = true;
+        mcpGroup.add(seg1);
 
-          const r2Top = f.r * 0.80;
-          const seg2 = new THREE.Mesh(
-            new THREE.CylinderGeometry(r2Top, r1Top, f.segs[1], 12),
-            matSkin
-          );
-          seg2.rotation.x = Math.PI / 2;
-          seg2.position.set(0, 0, f.segs[1] / 2);
-          seg2.castShadow = true;
-          pipGroup.add(seg2);
+        const pipGroup = new THREE.Group();
+        pipGroup.position.set(0, 0, f.segs[0]);
+        pipGroup.rotation.x = curls[1];
+        mcpGroup.add(pipGroup);
 
-          const dipGroup = new THREE.Group();
-          dipGroup.position.set(0, 0, f.segs[1]);
-          dipGroup.rotation.x = curls[2];
-          pipGroup.add(dipGroup);
+        const pipKnuckle = new THREE.Mesh(new THREE.SphereGeometry(r1Top * 1.04, 14, 12), matSkin);
+        pipKnuckle.scale.set(1.04, 0.84, 1.02);
+        pipGroup.add(pipKnuckle);
 
-          const dipKnuckle = new THREE.Mesh(new THREE.SphereGeometry(r2Top * 1.02, 10, 10), matSkin);
-          dipGroup.add(dipKnuckle);
+        const pipCrease = new THREE.Mesh(
+          new THREE.TorusGeometry(r1Top * 0.96, 0.00055, 6, 14, Math.PI * 0.65),
+          matSkin
+        );
+        pipCrease.rotation.z = Math.PI * 0.175;
+        pipCrease.position.set(0, r1Top * 0.10, 0.0012);
+        pipGroup.add(pipCrease);
 
-          const r3Top = f.r * 0.70;
-          const seg3 = new THREE.Mesh(
-            new THREE.CylinderGeometry(r3Top, r2Top, f.segs[2], 12),
-            matSkin
-          );
-          seg3.rotation.x = Math.PI / 2;
-          seg3.position.set(0, 0, f.segs[2] / 2);
-          seg3.castShadow = true;
-          dipGroup.add(seg3);
+        const r2Top = f.r * 0.78;
+        const seg2 = new THREE.Mesh(createSculptedPhalanx(r2Top, r1Top, f.segs[1]), matSkin);
+        seg2.rotation.x = Math.PI / 2;
+        seg2.position.set(0, 0, f.segs[1] / 2);
+        seg2.castShadow = true;
+        pipGroup.add(seg2);
 
-          const fingerTip = new THREE.Mesh(new THREE.SphereGeometry(r3Top, 10, 10), matSkin);
-          fingerTip.scale.set(1.0, 0.85, 1.1);
-          fingerTip.position.set(0, 0, f.segs[2]);
-          dipGroup.add(fingerTip);
+        const dipGroup = new THREE.Group();
+        dipGroup.position.set(0, 0, f.segs[1]);
+        dipGroup.rotation.x = curls[2];
+        pipGroup.add(dipGroup);
 
-          const nailMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(r3Top * 1.35, 0.0018, f.segs[2] * 0.58),
+        const dipKnuckle = new THREE.Mesh(new THREE.SphereGeometry(r2Top * 1.03, 12, 10), matSkin);
+        dipKnuckle.scale.set(1.02, 0.84, 1.02);
+        dipGroup.add(dipKnuckle);
+
+        const r3Tip = r2Top * 0.84;
+        const seg3 = new THREE.Mesh(createSculptedPhalanx(r3Tip, r2Top, f.segs[2]), matSkin);
+        seg3.rotation.x = Math.PI / 2;
+        seg3.position.set(0, 0, f.segs[2] / 2);
+        seg3.castShadow = true;
+        dipGroup.add(seg3);
+
+        const fingerTip = new THREE.Mesh(new THREE.SphereGeometry(r3Tip * 0.96, 12, 10), matSkin);
+        fingerTip.scale.set(1.0, 0.82, 1.12);
+        fingerTip.position.set(0, -0.0004, f.segs[2]);
+        dipGroup.add(fingerTip);
+
+        if (!isOximeterFinger) {
+          const nail = new THREE.Mesh(
+            new THREE.BoxGeometry(r3Tip * 1.35, 0.0011, f.segs[2] * 0.56),
             matNail
           );
-          nailMesh.position.set(0, r3Top * 0.86, f.segs[2] * 0.62);
-          dipGroup.add(nailMesh);
+          nail.position.set(0, r3Tip * 0.76, f.segs[2] * 0.58);
+          nail.rotation.x = -0.06;
+          dipGroup.add(nail);
+        } else {
+          // Fingertip pulse oximeter clip mounted on the villager's right index finger
+          const oxClipGroup = new THREE.Group();
+          oxClipGroup.position.set(0, 0.001, f.segs[2] * 0.52);
+          dipGroup.add(oxClipGroup);
 
-          if (isOximeterFinger) {
-            const oxGroup = new THREE.Group();
-            oxGroup.position.set(0, 0.002, f.segs[1] * 0.55);
-            oxGroup.rotation.y = -0.18;
-            oxGroup.rotation.z = 0.08;
-            pipGroup.add(oxGroup);
+          const oxUpperShell = new THREE.Mesh(
+            new THREE.BoxGeometry(0.024, 0.009, 0.036),
+            matDarkMetal
+          );
+          oxUpperShell.position.set(0, 0.0115, 0.0);
+          oxUpperShell.castShadow = true;
+          oxClipGroup.add(oxUpperShell);
 
-            const oxTopShell = new THREE.Mesh(
-              new THREE.BoxGeometry(0.034, 0.018, 0.054),
-              new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.28 })
-            );
-            oxTopShell.position.set(0, 0.012, 0);
-            oxTopShell.castShadow = true;
-            oxGroup.add(oxTopShell);
+          const oxTealTrim = new THREE.Mesh(
+            new THREE.BoxGeometry(0.0252, 0.0032, 0.0372),
+            matTealHousing
+          );
+          oxTealTrim.position.set(0, 0.0072, 0.0);
+          oxClipGroup.add(oxTealTrim);
 
-            const oxBottomShell = new THREE.Mesh(
-              new THREE.BoxGeometry(0.032, 0.012, 0.050),
-              matTealHousing
-            );
-            oxBottomShell.position.set(0, -0.010, 0);
-            oxGroup.add(oxBottomShell);
+          const oxLowerJaw = new THREE.Mesh(
+            new THREE.BoxGeometry(0.022, 0.0065, 0.032),
+            matDarkMetal
+          );
+          oxLowerJaw.position.set(0, -0.011, 0.0);
+          oxLowerJaw.castShadow = true;
+          oxClipGroup.add(oxLowerJaw);
 
-            const oxOledMesh = new THREE.Mesh(
-              new THREE.PlaneGeometry(0.028, 0.042),
-              new THREE.MeshBasicMaterial({ map: oxScreenTex })
-            );
-            oxOledMesh.rotation.x = -Math.PI / 2;
-            oxOledMesh.position.set(0, 0.0215, 0);
-            oxGroup.add(oxOledMesh);
+          const oxRedSensorGlow = new THREE.Mesh(
+            new THREE.SphereGeometry(0.0024, 10, 10),
+            new THREE.MeshBasicMaterial({ color: '#FF3B5C' })
+          );
+          oxRedSensorGlow.position.set(0, -0.0072, 0.002);
+          oxClipGroup.add(oxRedSensorGlow);
 
-            const oxGrommet = new THREE.Mesh(
-              new THREE.CylinderGeometry(0.0055, 0.0075, 0.022, 12),
-              matDarkMetal
-            );
-            oxGrommet.rotation.x = Math.PI / 2;
-            oxGrommet.position.set(0, 0.003, 0.034);
-            oxGroup.add(oxGrommet);
+          const oxOledPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.021, 0.0132),
+            new THREE.MeshBasicMaterial({ map: oxScreenTex })
+          );
+          oxOledPlane.rotation.x = -Math.PI / 2;
+          oxOledPlane.position.set(0, 0.0163, 0.001);
+          oxClipGroup.add(oxOledPlane);
 
-            oximeterPortAnchor = new THREE.Object3D();
-            oximeterPortAnchor.position.set(0, 0.003, 0.045);
-            oxGroup.add(oximeterPortAnchor);
-          }
+          oximeterPortAnchor = new THREE.Object3D();
+          oximeterPortAnchor.position.set(0, 0.011, 0.020);
+          oxClipGroup.add(oximeterPortAnchor);
+        }
+
+        if (!isOximeterFinger) {
+          fingerMotionJoints.push({
+            mcp: mcpGroup,
+            pip: pipGroup,
+            dip: dipGroup,
+            baseMcpX: curls[0],
+            basePipX: curls[1],
+            baseDipX: curls[2],
+          });
         }
       }
 
-      // ---------------------------------------------------------------------
-      // 11. VISIBLE CABLES + ANIMATED DATA-FLOW PULSES
+      handMotionRigs.push({
+        side,
+        handGroup,
+        baseHandPos: wristPos.clone(),
+        basePitch: handBasePitch,
+        baseRoll: handBaseRoll,
+        fingerJoints: fingerMotionJoints,
+      });
+    }
+
+    // ---------------------------------------------------------------------
+    // 11. VISIBLE CABLES + ANIMATED DATA-FLOW PULSES
       // ---------------------------------------------------------------------
       const matCollarWire = new THREE.MeshStandardMaterial({
         color: '#2DD4BF',
@@ -2917,6 +3844,9 @@
       );
       scene.add(usbPulse);
 
+      /**
+       * Builds the USB cable connecting the ESP32-S3 engine to the smartphone.
+       */
       function buildUsbOtgCable() {
         scene.updateMatrixWorld(true);
         const pStart = new THREE.Vector3();
@@ -2926,29 +3856,28 @@
         phoneUsbAnchor.getWorldPosition(pEnd);
         phoneUsbTangentGuide.getWorldPosition(pEndGuide);
 
-        // Route smoothly in front of the engine, phone stand base, and mat, then enter the phone USB strain-relief straight along its axis
-        const minClearY = cotHeight + 0.064;
-        const frontZ = Math.max(pStart.z, pEndGuide.z) + 0.095;
+        const minClearY = weaveTopY + 0.056;
+        const frontZ = Math.max(pStart.z, pEndGuide.z) + 0.115;
 
         const engineOut = new THREE.Vector3(
           pStart.x - 0.055,
           Math.max(pStart.y + 0.006, minClearY),
-          pStart.z + 0.048
+          pStart.z + 0.055
         );
         const deskLoop1 = new THREE.Vector3(
           THREE.MathUtils.lerp(pStart.x, pEndGuide.x, 0.36),
-          minClearY + 0.004,
+          minClearY,
           frontZ
         );
         const deskLoop2 = new THREE.Vector3(
           THREE.MathUtils.lerp(pStart.x, pEndGuide.x, 0.72),
-          minClearY + 0.006,
-          frontZ
+          minClearY + 0.002,
+          frontZ + 0.012
         );
         const phoneLeadIn = new THREE.Vector3(
-          pEndGuide.x,
-          Math.max(pEndGuide.y, minClearY + 0.004),
-          pEndGuide.z + 0.016
+          pEndGuide.x + 0.012,
+          Math.max(pEndGuide.y + 0.004, minClearY + 0.004),
+          pEndGuide.z + 0.028
         );
 
         activeUsbCurve = new THREE.CatmullRomCurve3(
@@ -2957,10 +3886,10 @@
           'centripetal',
           0.5
         );
-        const geo = new THREE.TubeGeometry(activeUsbCurve, 72, 0.0058, 12, false);
+        const geo = new THREE.TubeGeometry(activeUsbCurve, 72, 0.0029, 12, false);
         usbWireMesh = new THREE.Mesh(geo, matUsbWire);
         usbWireMesh.castShadow = true;
-        usbWireMesh.renderOrder = 2;
+        usbWireMesh.renderOrder = 3;
         scene.add(usbWireMesh);
       }
       buildUsbOtgCable();
@@ -2970,25 +3899,27 @@
       const tmpOxStart = new THREE.Vector3();
       const tmpOxEnd = new THREE.Vector3();
 
+      /**
+       * Updates the piezo neckpiece and pulse oximeter cables to track animated anchors.
+       */
       function updateDynamicSensorCables() {
         scene.updateMatrixWorld(true);
 
         collarCableAnchor.getWorldPosition(tmpCollarStart);
         enginePiezoAnchor.getWorldPosition(tmpCollarEnd);
 
-        // Keep the neckpiece cable draped slightly forward of the kurta chest and above the cot surface
-        const cCollarOut = tmpCollarStart.clone().add(new THREE.Vector3(-0.042, -0.032, 0.044));
+        const cCollarOut = tmpCollarStart.clone().add(new THREE.Vector3(-0.048, -0.022, 0.056));
         const cChestSweep = new THREE.Vector3(
-          THREE.MathUtils.lerp(tmpCollarStart.x, tmpCollarEnd.x, 0.34),
-          THREE.MathUtils.lerp(tmpCollarStart.y, tmpCollarEnd.y, 0.52),
-          Math.max(tmpCollarStart.z, tmpCollarEnd.z) + 0.135
+          THREE.MathUtils.lerp(tmpCollarStart.x, tmpCollarEnd.x, 0.32),
+          Math.max(tmpCollarStart.y - 0.015, weaveTopY + 0.25),
+          Math.max(tmpCollarStart.z, tmpCollarEnd.z) + 0.165
         );
         const cCotApproach = new THREE.Vector3(
-          THREE.MathUtils.lerp(tmpCollarStart.x, tmpCollarEnd.x, 0.74),
-          cotHeight + 0.115,
-          Math.max(tmpCollarStart.z, tmpCollarEnd.z) + 0.082
+          THREE.MathUtils.lerp(tmpCollarStart.x, tmpCollarEnd.x, 0.72),
+          weaveTopY + 0.14,
+          Math.max(tmpCollarStart.z, tmpCollarEnd.z) + 0.115
         );
-        const cEngineIn = tmpCollarEnd.clone().add(new THREE.Vector3(0.068, 0.008, 0.008));
+        const cEngineIn = tmpCollarEnd.clone().add(new THREE.Vector3(0.068, 0.014, 0.014));
 
         activeCollarCurve = new THREE.CatmullRomCurve3(
           [tmpCollarStart.clone(), cCollarOut, cChestSweep, cCotApproach, cEngineIn, tmpCollarEnd.clone()],
@@ -2996,10 +3927,11 @@
           'centripetal',
           0.5
         );
-        const newCollarGeo = new THREE.TubeGeometry(activeCollarCurve, 56, 0.0054, 12, false);
+        const newCollarGeo = new THREE.TubeGeometry(activeCollarCurve, 56, 0.0027, 12, false);
         if (!collarWireMesh) {
           collarWireMesh = new THREE.Mesh(newCollarGeo, matCollarWire);
           collarWireMesh.castShadow = true;
+          collarWireMesh.renderOrder = 2;
           scene.add(collarWireMesh);
         } else {
           collarWireMesh.geometry.dispose();
@@ -3010,38 +3942,34 @@
           oximeterPortAnchor.getWorldPosition(tmpOxStart);
           engineOxAnchor.getWorldPosition(tmpOxEnd);
 
-          // Route the pulse oximeter cable smoothly from the front (distal) end of the clip over to the ESP32-S3 engine
-          const minOxClearY = cotHeight + 0.105;
-          const oxFrontZ = Math.max(tmpOxStart.z, tmpOxEnd.z) + 0.095;
+          const minOxClearY = weaveTopY + 0.056;
+          const oxFrontZ = Math.max(tmpOxStart.z, tmpOxEnd.z) + 0.118;
 
-          const oxGrommetOut = new THREE.Vector3(
-            tmpOxStart.x - 0.014,
-            Math.max(tmpOxStart.y + 0.004, minOxClearY + 0.025),
-            tmpOxStart.z + 0.042
-          );
+          // Step cleanly outward/forward past the fingertips and knuckles before sweeping across
+          const oxTipOut = tmpOxStart.clone().add(new THREE.Vector3(-0.014, -0.022, 0.056));
           const oxHandClear = new THREE.Vector3(
-            THREE.MathUtils.lerp(tmpOxStart.x, tmpOxEnd.x, 0.28),
-            Math.max(tmpOxStart.y - 0.012, minOxClearY + 0.012),
-            oxFrontZ
+            THREE.MathUtils.lerp(tmpOxStart.x - 0.022, tmpOxEnd.x, 0.24),
+            Math.max(tmpOxStart.y - 0.028, minOxClearY + 0.008),
+            Math.max(tmpOxStart.z + 0.082, oxFrontZ + 0.014)
           );
           const oxMidBridge = new THREE.Vector3(
             THREE.MathUtils.lerp(tmpOxStart.x, tmpOxEnd.x, 0.62),
             minOxClearY,
-            oxFrontZ + 0.008
+            oxFrontZ
           );
           const oxEngineIn = new THREE.Vector3(
-            tmpOxEnd.x + 0.058,
-            Math.max(tmpOxEnd.y + 0.018, minOxClearY - 0.010),
-            tmpOxEnd.z + 0.052
+            tmpOxEnd.x + 0.056,
+            Math.max(tmpOxEnd.y + 0.014, minOxClearY - 0.006),
+            tmpOxEnd.z + 0.044
           );
 
           activeOxCurve = new THREE.CatmullRomCurve3(
-            [tmpOxStart.clone(), oxGrommetOut, oxHandClear, oxMidBridge, oxEngineIn, tmpOxEnd.clone()],
+            [tmpOxStart.clone(), oxTipOut, oxHandClear, oxMidBridge, oxEngineIn, tmpOxEnd.clone()],
             false,
             'centripetal',
             0.5
           );
-          const newOxGeo = new THREE.TubeGeometry(activeOxCurve, 64, 0.0058, 12, false);
+          const newOxGeo = new THREE.TubeGeometry(activeOxCurve, 64, 0.0029, 12, false);
           if (!oxWireMesh) {
             oxWireMesh = new THREE.Mesh(newOxGeo, matOxWire);
             oxWireMesh.castShadow = true;
@@ -3062,6 +3990,9 @@
       let beatElapsed = 0;
       let hasStartedOnce = false;
 
+      /**
+       * Formats seconds into MM:SS.
+       */
       function formatSec(s) {
         const clamped = Math.max(0, Math.floor(s));
         const m = String(Math.floor(clamped / 60)).padStart(2, '0');
@@ -3069,12 +4000,18 @@
         return `${m}:${rem}`;
       }
 
+      /**
+       * Computes total elapsed film time across completed beats and current beat.
+       */
       function getGlobalElapsed() {
         let sum = 0;
         for (let i = 0; i < currentBeatIdx; i++) sum += BEATS[i].duration;
         return Math.min(TOTAL_FILM_SECONDS, sum + beatElapsed);
       }
 
+      /**
+       * Updates subtitle text and triggers its fade-in animation.
+       */
       function setSubtitle(text) {
         movieSubtitle.textContent = text;
         movieSubtitle.classList.remove('subtitle-enter');
@@ -3082,19 +4019,22 @@
         movieSubtitle.classList.add('subtitle-enter');
       }
 
+      /**
+       * Activates a beat, configures phone UI state, and starts narration if playing.
+       */
       function applyBeat(idx, triggerAudio = true) {
         currentBeatIdx = Math.max(0, Math.min(BEATS.length - 1, idx));
         beatElapsed = 0;
         const beat = BEATS[currentBeatIdx];
         setSubtitle(beat.subtitle);
 
-        if (currentBeatIdx < 4) {
+        if (currentBeatIdx < 5) {
           swipeProgress = 0.0;
           swipeBarAlpha = 1.0;
           analyzeProgress = 0.0;
           phoneStage = 'streaming';
           renderPhoneScreen();
-        } else if (currentBeatIdx === 4 || currentBeatIdx === 5) {
+        } else if (currentBeatIdx === 5 || currentBeatIdx === 6) {
           swipeProgress = 0.0;
           swipeBarAlpha = 1.0;
           analyzeProgress = 0.0;
@@ -3102,7 +4042,7 @@
           liveBpm = 104;
           phoneStage = 'settled';
           renderPhoneScreen();
-        } else if (currentBeatIdx >= 6) {
+        } else if (currentBeatIdx >= 7) {
           swipeProgress = 1.0;
           swipeBarAlpha = 0.0;
           analyzeProgress = 1.0;
@@ -3118,7 +4058,11 @@
         }
       }
 
+      /**
+       * Seeks timeline playback to an absolute timestamp in seconds.
+       */
       function seekToGlobalTime(targetSec) {
+        hideEndScreen();
         const clamped = Math.max(0, Math.min(TOTAL_FILM_SECONDS - 0.05, targetSec));
         let acc = 0;
         for (let i = 0; i < BEATS.length; i++) {
@@ -3131,22 +4075,14 @@
         }
       }
 
-      function startFilm() {
-        ensureWebAudio();
-        if (!hasStartedOnce) {
-          hasStartedOnce = true;
-          startOverlay.style.opacity = '0';
-          setTimeout(() => {
-            startOverlay.style.display = 'none';
-          }, 500);
-        }
-        isPlaying = true;
-        playPauseIcon.textContent = '❚❚';
-        wakeVideoControls();
-        applyBeat(currentBeatIdx, true);
-      }
-
+      /**
+       * Toggles play/pause state and narration playback.
+       */
       function togglePlayPause() {
+        if (hasEnded) {
+          replayFilm();
+          return;
+        }
         if (!hasStartedOnce) {
           startFilm();
           return;
@@ -3154,16 +4090,15 @@
         isPlaying = !isPlaying;
         playPauseIcon.textContent = isPlaying ? '❚❚' : '▶';
         if (isPlaying) {
-          ensureWebAudio();
           wakeVideoControls();
           playBeatNarration(currentBeatIdx);
         } else {
-          stopCurrentVo();
           document.body.classList.remove('controls-idle');
+          clearTimeout(idleTimer);
+          stopCurrentVo();
         }
       }
 
-      startPlayBtn.addEventListener('click', startFilm);
       playPauseBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         togglePlayPause();
@@ -3208,9 +4143,11 @@
           togglePlayPause();
         } else if (e.code === 'ArrowRight') {
           e.preventDefault();
+          hideEndScreen();
           applyBeat(Math.min(BEATS.length - 1, currentBeatIdx + 1), isPlaying);
         } else if (e.code === 'ArrowLeft') {
           e.preventDefault();
+          hideEndScreen();
           applyBeat(Math.max(0, currentBeatIdx - 1), isPlaying);
         } else if (e.code === 'KeyM') {
           muteBtn.click();
@@ -3224,17 +4161,45 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       });
 
+      // Automatic film launch after theatrical title card + first-interaction audio unlock
+      setTimeout(() => {
+        if (!hasStartedOnce) {
+          startFilm();
+        }
+      }, 2200);
+
+      function unlockAudioOnGesture() {
+        ensureWebAudio();
+        if (isPlaying && !audioMuted && !isVoSpeaking && !hasEnded) {
+          playBeatNarration(currentBeatIdx);
+        }
+        window.removeEventListener('pointerdown', unlockAudioOnGesture);
+        window.removeEventListener('keydown', unlockAudioOnGesture);
+      }
+      window.addEventListener('pointerdown', unlockAudioOnGesture);
+      window.addEventListener('keydown', unlockAudioOnGesture);
+
       // ---------------------------------------------------------------------
-      // 13. MAIN ANIMATION & DOCUMENTARY CAMERA LOOP
+      // 13. MAIN ANIMATION & CINEMA CAMERA LOOP
       // ---------------------------------------------------------------------
       let lastTime = performance.now();
       let sceneTime = 0;
       let lastOledTick = 0;
       let lastPhoneTick = 0;
+      let smoothSpo2 = 95;
+      let smoothBpm = 88;
+      let smoothOxSpo2 = 94;
+      let smoothOxBpm = 92;
+      let lastRenderedSpo2 = liveSpo2;
+      let lastRenderedBpm = liveBpm;
       const desiredCamPos = new THREE.Vector3();
       const desiredCamTarget = new THREE.Vector3();
-      const smoothCamTarget = new THREE.Vector3(-0.08, 0.88, 0.78);
+      const smoothCamTarget = new THREE.Vector3(-0.20, 0.85, 0.78);
+      const tmpOxFocusWorld = new THREE.Vector3();
 
+      /**
+       * Main per-frame update and WebGL render loop.
+       */
       function animate(now) {
         requestAnimationFrame(animate);
 
@@ -3247,15 +4212,13 @@
         if (isPlaying) {
           beatElapsed += dt;
           const minReached = beatElapsed >= beat.duration;
-          const voDoneOrTimedOut = !isVoSpeaking || beatElapsed >= beat.duration + 4.5;
+          const voDoneOrTimedOut = !isVoSpeaking || beatElapsed >= beat.duration + 9.0;
 
           if (minReached && voDoneOrTimedOut) {
             if (currentBeatIdx < BEATS.length - 1) {
               applyBeat(currentBeatIdx + 1, true);
             } else {
-              isPlaying = false;
-              playPauseIcon.textContent = '↻';
-              document.body.classList.remove('controls-idle');
+              showEndScreen();
             }
           }
         }
@@ -3265,7 +4228,6 @@
         scrubberFill.style.width = `${pct.toFixed(2)}%`;
         timeReadout.textContent = `${formatSec(globalSec)} / ${formatSec(TOTAL_FILM_SECONDS)}`;
 
-        // 1. Villager Natural Breathing, Cough, Vowel & Blinking
         let torsoPitch = 0;
         let headPitch = 0;
         let mouthOpenY = 0.24;
@@ -3275,30 +4237,93 @@
           torsoPitch = coughPulse * 0.06;
           headPitch = coughPulse * 0.09;
           mouthOpenY = 0.28 + coughPulse * 0.78;
-          piezoRing.material.emissiveIntensity = 1.2 + coughPulse * 2.5;
         } else if (beat.action === 'vowel') {
           const hold = 0.5 + 0.5 * Math.sin(sceneTime * 3.0);
           mouthOpenY = 0.76 + hold * 0.24;
-          piezoRing.material.emissiveIntensity = 1.6 + hold * 1.4;
-        } else {
-          piezoRing.material.emissiveIntensity = 1.1 + Math.sin(sceneTime * 2.5) * 0.3;
         }
 
         const breath = Math.sin(sceneTime * 2.1);
-        kurtaBody.scale.set(1.12 + breath * 0.014, 1.0, 0.84 + breath * 0.018);
+        kurtaBody.scale.set(1.02 + breath * 0.012, 1.0, 0.80 + breath * 0.016);
         torsoGroup.rotation.x = THREE.MathUtils.lerp(torsoGroup.rotation.x, torsoPitch, dt * 8);
         headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headPitch, dt * 8);
         headGroup.rotation.y = Math.sin(sceneTime * 0.55) * 0.08 - 0.06;
         mouthMesh.scale.y = THREE.MathUtils.lerp(mouthMesh.scale.y, mouthOpenY, dt * 10);
 
-        // Realistic periodic eye blink
+        // Subtle, natural eye glances across beats
+        const gazeCycle = sceneTime * 0.65;
+        let targetGazeYaw = Math.sin(gazeCycle) * 0.10 + Math.sin(sceneTime * 1.7) * 0.03;
+        let targetGazePitch = Math.cos(gazeCycle * 0.8) * 0.06 - 0.03;
+        if (beat.action === 'cough') {
+          targetGazePitch -= 0.04;
+          targetGazeYaw *= 0.6;
+        } else if (beat.action === 'oximeter') {
+          targetGazeYaw = -0.14 + Math.sin(sceneTime * 0.9) * 0.04;
+          targetGazePitch = -0.16 + Math.cos(sceneTime * 0.7) * 0.03;
+        } else if (beat.action === 'engine' || beat.action === 'swipe' || beat.action === 'result') {
+          targetGazeYaw = -0.18 + Math.sin(sceneTime * 0.8) * 0.04;
+          targetGazePitch = -0.12;
+        }
+        for (const eyePivot of eyeLookGroups) {
+          eyePivot.rotation.y = THREE.MathUtils.lerp(eyePivot.rotation.y, targetGazeYaw, dt * 7.5);
+          eyePivot.rotation.x = THREE.MathUtils.lerp(eyePivot.rotation.x, targetGazePitch, dt * 7.5);
+        }
+
+        // Gentle breathing and natural micro-motion in both hands & non-oximeter fingers
+        const coughHandKick = beat.action === 'cough' ? Math.max(0, Math.sin(sceneTime * 7.5)) : 0;
+        for (let hIdx = 0; hIdx < handMotionRigs.length; hIdx++) {
+          const rig = handMotionRigs[hIdx];
+          const phaseOffset = rig.side * 1.1;
+          const handBreathY = breath * 0.0022 + coughHandKick * 0.004;
+          const handSwayX = Math.sin(sceneTime * 0.9 + phaseOffset) * 0.0025;
+          const handSwayZ = Math.cos(sceneTime * 0.75 + phaseOffset) * 0.0025;
+
+          rig.handGroup.position.set(
+            rig.baseHandPos.x + handSwayX,
+            rig.baseHandPos.y + handBreathY,
+            rig.baseHandPos.z + handSwayZ
+          );
+
+          const pitchDelta =
+            Math.sin(sceneTime * 1.15 + phaseOffset) * 0.035 + coughHandKick * 0.05;
+          const rollDelta = Math.cos(sceneTime * 0.85 + phaseOffset) * 0.03;
+          rig.handGroup.rotation.x = THREE.MathUtils.lerp(
+            rig.handGroup.rotation.x,
+            rig.basePitch + pitchDelta,
+            dt * 6.5
+          );
+          rig.handGroup.rotation.z = THREE.MathUtils.lerp(
+            rig.handGroup.rotation.z,
+            rig.baseRoll + rollDelta,
+            dt * 6.5
+          );
+
+          for (let fIdx = 0; fIdx < rig.fingerJoints.length; fIdx++) {
+            const fj = rig.fingerJoints[fIdx];
+            const fWave = Math.sin(sceneTime * 1.45 + phaseOffset + fIdx * 0.55) * 0.032;
+            fj.mcp.rotation.x = THREE.MathUtils.lerp(
+              fj.mcp.rotation.x,
+              fj.baseMcpX + fWave * 0.65,
+              dt * 7.0
+            );
+            fj.pip.rotation.x = THREE.MathUtils.lerp(
+              fj.pip.rotation.x,
+              fj.basePipX + fWave,
+              dt * 7.0
+            );
+            fj.dip.rotation.x = THREE.MathUtils.lerp(
+              fj.dip.rotation.x,
+              fj.baseDipX + fWave * 0.85,
+              dt * 7.0
+            );
+          }
+        }
+
         const blinkCycle = sceneTime % 4.2;
         const lidAngle = blinkCycle > 4.02 ? 0.05 : -0.55;
         for (const lid of eyelids) {
           lid.rotation.x = THREE.MathUtils.lerp(lid.rotation.x, lidAngle, dt * 24);
         }
 
-        // 2. Keep Sensor Cables Anchored & Animate Signal Pulses
         updateDynamicSensorCables();
 
         const pulseT = (sceneTime * 0.85) % 1.0;
@@ -3312,7 +4337,6 @@
           usbPulse.position.copy(activeUsbCurve.getPointAt((pulseT + 0.66) % 1.0));
         }
 
-        // 3. Floating Courtyard Dust Motes
         const dPos = dustGeo.attributes.position.array;
         for (let i = 0; i < dustCount; i++) {
           dPos[i * 3 + 1] += Math.sin(sceneTime * 0.8 + i) * 0.0004;
@@ -3320,43 +4344,90 @@
         }
         dustGeo.attributes.position.needsUpdate = true;
 
-        // 4. Oximeter OLED Refresh (~15 fps)
-        if (sceneTime - lastOledTick > 0.065) {
+        if (sceneTime - lastOledTick > 0.055) {
           lastOledTick = sceneTime;
-          renderOximeterOled(sceneTime * 6.5);
+
+          let oxSettleRatio = 0;
+          if (currentBeatIdx > 4) {
+            oxSettleRatio = 1.0;
+          } else if (currentBeatIdx === 4) {
+            oxSettleRatio = THREE.MathUtils.clamp((beatElapsed / beat.duration) * 1.35, 0, 1);
+          } else {
+            oxSettleRatio = THREE.MathUtils.clamp((getGlobalElapsed() / 27.0) * 0.45, 0, 0.45);
+          }
+
+          const easedOx = oxSettleRatio * oxSettleRatio * (3 - 2 * oxSettleRatio);
+          const oxAmp = Math.pow(1 - easedOx, 1.4);
+
+          const oxSpo2Target =
+            THREE.MathUtils.lerp(94, 89, easedOx) +
+            (Math.sin(sceneTime * 3.1) * 2.4 + Math.cos(sceneTime * 6.8) * 1.1) * oxAmp;
+          const oxBpmTarget =
+            THREE.MathUtils.lerp(91, 104, easedOx) +
+            (Math.cos(sceneTime * 2.9) * 7.2 + Math.sin(sceneTime * 5.9) * 2.8) * oxAmp;
+
+          smoothOxSpo2 = THREE.MathUtils.lerp(smoothOxSpo2, oxSpo2Target, 0.32);
+          smoothOxBpm = THREE.MathUtils.lerp(smoothOxBpm, oxBpmTarget, 0.32);
+
+          const oxDispSpo2 = oxSettleRatio >= 0.92 ? 89 : Math.round(smoothOxSpo2);
+          const oxDispBpm = oxSettleRatio >= 0.92 ? 104 : Math.round(smoothOxBpm);
+          const oxDispPi =
+            oxSettleRatio >= 0.92
+              ? '3.4'
+              : (3.1 + 0.3 * easedOx + Math.sin(sceneTime * 2.4) * 0.25 * oxAmp).toFixed(1);
+
+          renderOximeterOled(sceneTime * 10.8, oxDispSpo2, oxDispBpm, oxDispPi);
         }
 
-        // 5. Dynamic Live Phone Telemetry (Beats 1-4) & Swipe -> Analyzing -> Diagnosis (Beat 6)
-        if (currentBeatIdx < 4) {
+        if (currentBeatIdx < 5) {
           if (sceneTime - lastPhoneTick > 0.12) {
             lastPhoneTick = sceneTime;
             liveWavePhase += 0.65;
-            const progressRatio = Math.min(1, getGlobalElapsed() / 28.0);
-            const jitterAmp = 1 - progressRatio * 0.75;
-            liveSpo2 = Math.round(
-              THREE.MathUtils.lerp(92, 89, progressRatio) + Math.sin(sceneTime * 3.1) * 1.4 * jitterAmp
-            );
-            liveBpm = Math.round(
-              THREE.MathUtils.lerp(96, 104, progressRatio) + Math.cos(sceneTime * 2.7) * 3.5 * jitterAmp
-            );
+
+            const settleRatio = THREE.MathUtils.clamp(getGlobalElapsed() / 32.0, 0, 1);
+            const easedSettle = settleRatio * settleRatio * (3 - 2 * settleRatio);
+            const residualOscillation = Math.pow(1 - easedSettle, 1.35);
+
+            const spo2Sample =
+              THREE.MathUtils.lerp(94, 89, easedSettle) +
+              (Math.sin(sceneTime * 3.4) * 2.2 + Math.cos(sceneTime * 7.1) * 0.9) * residualOscillation;
+            const bpmSample =
+              THREE.MathUtils.lerp(90, 104, easedSettle) +
+              (Math.cos(sceneTime * 3.0) * 6.5 + Math.sin(sceneTime * 6.4) * 2.4) * residualOscillation;
+
+            const filterAlpha = THREE.MathUtils.lerp(0.28, 0.55, easedSettle);
+            smoothSpo2 = THREE.MathUtils.lerp(smoothSpo2, spo2Sample, filterAlpha);
+            smoothBpm = THREE.MathUtils.lerp(smoothBpm, bpmSample, filterAlpha);
+
+            const targetSpo2 = settleRatio > 0.94 ? 89 : Math.round(smoothSpo2);
+            const targetBpm = settleRatio > 0.94 ? 104 : Math.round(smoothBpm);
+
+            const valuesChanged = targetSpo2 !== lastRenderedSpo2 || targetBpm !== lastRenderedBpm;
+            liveSpo2 = targetSpo2;
+            liveBpm = targetBpm;
             phoneStage = 'streaming';
-            renderPhoneScreen();
+
+            if (valuesChanged || sceneTime - lastPhoneTick <= 0.13) {
+              lastRenderedSpo2 = liveSpo2;
+              lastRenderedBpm = liveBpm;
+              renderPhoneScreen();
+            }
           }
-        } else if (currentBeatIdx === 5) {
-          if (beatElapsed < 2.3) {
-            const sp = THREE.MathUtils.clamp((beatElapsed - 1.1) / 1.2, 0, 1);
+        } else if (currentBeatIdx === 6) {
+          if (beatElapsed < 2.1) {
+            const sp = THREE.MathUtils.clamp((beatElapsed - 0.9) / 1.2, 0, 1);
             if (sp !== swipeProgress) {
               swipeProgress = sp;
               phoneStage = 'settled';
               renderPhoneScreen();
             }
-          } else if (beatElapsed < 4.1) {
+          } else if (beatElapsed < 3.8) {
             swipeProgress = 1.0;
-            const nextAlpha = THREE.MathUtils.clamp(1 - (beatElapsed - 2.3) / 0.35, 0, 1);
+            const nextAlpha = THREE.MathUtils.clamp(1 - (beatElapsed - 2.1) / 0.35, 0, 1);
             const alphaChanged = Math.abs(nextAlpha - swipeBarAlpha) > 0.02;
             swipeBarAlpha = nextAlpha;
             phoneStage = 'analyzing';
-            analyzeProgress = THREE.MathUtils.clamp((beatElapsed - 2.3) / 1.8, 0, 1);
+            analyzeProgress = THREE.MathUtils.clamp((beatElapsed - 2.1) / 1.7, 0, 1);
             if (alphaChanged || sceneTime - lastPhoneTick > 0.05) {
               lastPhoneTick = sceneTime;
               renderPhoneScreen();
@@ -3373,17 +4444,68 @@
           }
         }
 
-        // 6. Organic Documentary Handheld Camera Drift
-        desiredCamPos.set(
-          beat.camPos[0] + Math.sin(sceneTime * 0.42) * 0.018 + Math.sin(sceneTime * 1.1) * 0.004,
-          beat.camPos[1] + Math.cos(sceneTime * 0.34) * 0.012 + Math.cos(sceneTime * 0.95) * 0.003,
-          beat.camPos[2]
-        );
-        camera.position.lerp(desiredCamPos, dt * 2.3);
+        // Smooth cinema Steadicam dolly & focal-length interpolation
+        const beatProgress = THREE.MathUtils.clamp(beatElapsed / beat.duration, 0, 1);
+        const smoothDolly = beatProgress * beatProgress * (3 - 2 * beatProgress);
 
-        desiredCamTarget.set(beat.camTarget[0], beat.camTarget[1], beat.camTarget[2]);
-        smoothCamTarget.lerp(desiredCamTarget, dt * 2.6);
-        camera.lookAt(smoothCamTarget);
+        const startPos = beat.camPos;
+        const endPos = beat.camEndPos || beat.camPos;
+        const startTgt = beat.camTarget;
+        const endTgt = beat.camEndTarget || beat.camTarget;
+
+        const isMacroCloseUp = (beat.fov || 36) <= 29;
+        const swayAmpX = isMacroCloseUp ? 0.004 : 0.014;
+        const swayAmpY = isMacroCloseUp ? 0.003 : 0.010;
+
+        if (beat.action === 'oximeter' && oximeterPortAnchor) {
+          scene.updateMatrixWorld(true);
+          oximeterPortAnchor.getWorldPosition(tmpOxFocusWorld);
+
+          // Offset slightly toward the fingertip/OLED center so both the finger and OLED screen are framed
+          const focusX = tmpOxFocusWorld.x + 0.014;
+          const focusY = tmpOxFocusWorld.y + 0.012;
+          const focusZ = tmpOxFocusWorld.z - 0.022;
+
+          const startOffsetX = -0.14;
+          const startOffsetY = 0.20;
+          const startOffsetZ = 0.42;
+
+          const endOffsetX = -0.06;
+          const endOffsetY = 0.16;
+          const endOffsetZ = 0.30;
+
+          desiredCamPos.set(
+            focusX + THREE.MathUtils.lerp(startOffsetX, endOffsetX, smoothDolly) + Math.sin(sceneTime * 0.45) * swayAmpX,
+            focusY + THREE.MathUtils.lerp(startOffsetY, endOffsetY, smoothDolly) + Math.cos(sceneTime * 0.36) * swayAmpY,
+            focusZ + THREE.MathUtils.lerp(startOffsetZ, endOffsetZ, smoothDolly)
+          );
+          camera.position.lerp(desiredCamPos, dt * 5.0);
+
+          desiredCamTarget.set(focusX, focusY, focusZ);
+          smoothCamTarget.lerp(desiredCamTarget, dt * 6.0);
+          camera.lookAt(smoothCamTarget);
+        } else {
+          desiredCamPos.set(
+            THREE.MathUtils.lerp(startPos[0], endPos[0], smoothDolly) + Math.sin(sceneTime * 0.45) * swayAmpX,
+            THREE.MathUtils.lerp(startPos[1], endPos[1], smoothDolly) + Math.cos(sceneTime * 0.36) * swayAmpY,
+            THREE.MathUtils.lerp(startPos[2], endPos[2], smoothDolly)
+          );
+          camera.position.lerp(desiredCamPos, dt * 2.2);
+
+          desiredCamTarget.set(
+            THREE.MathUtils.lerp(startTgt[0], endTgt[0], smoothDolly),
+            THREE.MathUtils.lerp(startTgt[1], endTgt[1], smoothDolly),
+            THREE.MathUtils.lerp(startTgt[2], endTgt[2], smoothDolly)
+          );
+          smoothCamTarget.lerp(desiredCamTarget, dt * 2.6);
+          camera.lookAt(smoothCamTarget);
+        }
+
+        const targetFov = beat.fov || 36;
+        if (Math.abs(camera.fov - targetFov) > 0.02) {
+          camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 2.1);
+          camera.updateProjectionMatrix();
+        }
 
         renderer.render(scene, camera);
       }
